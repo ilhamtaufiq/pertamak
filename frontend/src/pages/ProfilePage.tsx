@@ -12,7 +12,7 @@ import {
     ShieldCheck
 } from 'lucide-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useAuth } from '../contexts/AuthContext';
+import { useAuth, type User as AuthUser } from '../contexts/AuthContext';
 import { api } from '../lib/api';
 import {
     Button,
@@ -22,7 +22,7 @@ import {
 } from '../components/ui';
 
 const ProfilePage: React.FC = () => {
-    const { user } = useAuth();
+    const { user, setUser } = useAuth();
     const queryClient = useQueryClient();
 
     // Form States
@@ -31,6 +31,7 @@ const ProfilePage: React.FC = () => {
     const [foto, setFoto] = useState<File | null>(null);
     const [fotoPreview, setFotoPreview] = useState<string | null>(user?.karyawan?.foto?.url || null);
 
+    const [currentPassword, setCurrentPassword] = useState('');
     const [newPassword, setNewPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
 
@@ -38,22 +39,23 @@ const ProfilePage: React.FC = () => {
     const [successMessage, setSuccessMessage] = useState<string | null>(null);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-    // Update Profile Mutation (Karyawan data)
+    // Update Profile Mutation (data personal karyawan milik sendiri)
     const updateProfileMutation = useMutation({
         mutationFn: async (formData: FormData) => {
-            if (!user?.karyawan?.id) throw new Error("Profil karyawan tidak ditemukan");
-            return api.put(`/karyawans/${user.karyawan.id}`, formData);
+            return api.patch<{ message: string; user: AuthUser }>('/me', formData);
         },
-        onSuccess: () => {
+        onSuccess: (data) => {
+            setUser(data.user);
+            setFoto(null);
+            if (data.user.karyawan?.foto?.url) {
+                setFotoPreview(data.user.karyawan.foto.url);
+            }
             setSuccessMessage("Profil berhasil diperbarui!");
             setErrorMessage(null);
-            queryClient.invalidateQueries({ queryKey: ['me'] });
-            // The AuthContext fetches from /me, so invalidating query client 
-            // will refresh it if any other component uses it, 
-            // but we might need to manually refresh or wait for reload.
+            queryClient.invalidateQueries({ queryKey: ['karyawans'] });
             setTimeout(() => setSuccessMessage(null), 3000);
         },
-        onError: (error: any) => {
+        onError: (error: Error) => {
             setErrorMessage(error.message || "Gagal memperbarui profil");
             setSuccessMessage(null);
             setTimeout(() => setErrorMessage(null), 3000);
@@ -62,17 +64,18 @@ const ProfilePage: React.FC = () => {
 
     // Update Password Mutation
     const updatePasswordMutation = useMutation({
-        mutationFn: async (data: any) => {
-            return api.put(`/users/${user?.id}`, data);
+        mutationFn: async (data: { current_password: string; password: string; password_confirmation: string }) => {
+            return api.put<{ message: string }>('/me/password', data);
         },
         onSuccess: () => {
             setSuccessMessage("Kata sandi berhasil diubah!");
             setErrorMessage(null);
+            setCurrentPassword('');
             setNewPassword('');
             setConfirmPassword('');
             setTimeout(() => setSuccessMessage(null), 3000);
         },
-        onError: (error: any) => {
+        onError: (error: Error) => {
             setErrorMessage(error.message || "Gagal mengubah kata sandi");
             setSuccessMessage(null);
             setTimeout(() => setErrorMessage(null), 3000);
@@ -95,8 +98,6 @@ const ProfilePage: React.FC = () => {
         const formData = new FormData();
         formData.append('nip', nip);
         formData.append('no_hp', noHp);
-        formData.append('nama', user?.karyawan?.nama || user?.name || '');
-        formData.append('jabatan', user?.karyawan?.jabatan || '');
         if (foto) {
             formData.append('foto', foto);
         }
@@ -104,6 +105,10 @@ const ProfilePage: React.FC = () => {
     };
 
     const handleSavePassword = () => {
+        if (!currentPassword) {
+            setErrorMessage("Kata sandi saat ini tidak boleh kosong");
+            return;
+        }
         if (!newPassword) {
             setErrorMessage("Kata sandi baru tidak boleh kosong");
             return;
@@ -117,11 +122,9 @@ const ProfilePage: React.FC = () => {
             return;
         }
         updatePasswordMutation.mutate({
-            name: user?.name, // Maintain name
-            email: user?.email, // Maintain email
+            current_password: currentPassword,
             password: newPassword,
-            role: user?.roles?.[0]?.name || 'karyawan',
-            karyawan_id: user?.karyawan?.id
+            password_confirmation: confirmPassword,
         });
     };
 
@@ -173,7 +176,7 @@ const ProfilePage: React.FC = () => {
                             </div>
                             <label className="absolute -bottom-2 -right-2 w-12 h-12 bg-primary text-white rounded-2xl shadow-lg shadow-primary/30 flex items-center justify-center cursor-pointer hover:scale-110 active:scale-90 transition-all border-4 border-background">
                                 <Camera className="w-6 h-6" />
-                                <input type="file" className="hidden" accept="image/*" onChange={handleFotoChange} />
+                                <input type="file" className="hidden" accept="image/jpeg,image/png,image/gif,image/webp" onChange={handleFotoChange} />
                             </label>
                         </div>
                         <div className="mt-8 text-center">
@@ -288,7 +291,22 @@ const ProfilePage: React.FC = () => {
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-end">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-end">
+                            <div className="space-y-2">
+                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest ml-1">Kata Sandi Saat Ini</label>
+                                <div className="relative">
+                                    <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none text-amber-500/50">
+                                        <Lock className="w-4 h-4" />
+                                    </div>
+                                    <Input
+                                        type="password"
+                                        placeholder="••••••••"
+                                        value={currentPassword}
+                                        onChange={(e) => setCurrentPassword(e.target.value)}
+                                        className="bg-background/50 border-none rounded-2xl h-12 shadow-inner pl-12"
+                                    />
+                                </div>
+                            </div>
                             <div className="space-y-2">
                                 <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest ml-1">Kata Sandi Baru</label>
                                 <div className="relative">

@@ -2,15 +2,20 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
-use Spatie\Permission\Models\Role;
+use App\Models\Karyawan;
 use App\Models\User;
+use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Spatie\Permission\Models\Role;
 
 class RoleSeeder extends Seeder
 {
     /**
      * Run the database seeds.
+     *
+     * Role selalu dibuat. Akun karyawan contoh hanya dibuat bila
+     * PERTAMAK_SEED_KARYAWAN_PASSWORD diset di environment, dan akun atau
+     * profil yang sudah ada tidak pernah ditimpa oleh seeder.
      */
     public function run(): void
     {
@@ -18,29 +23,33 @@ class RoleSeeder extends Seeder
         $adminRole = Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
         $karyawanRole = Role::firstOrCreate(['name' => 'karyawan', 'guard_name' => 'web']);
 
-        // 2. Assign Admin Role to Administrator
-        $admin = User::where('email', 'admin@pertamak.com')->first();
+        // 2. Assign Admin Role to Administrator (bila akunnya ada)
+        $admin = User::where('email', config('seed.admin_email'))->first();
         if ($admin) {
             $admin->assignRole($adminRole);
         }
 
-        // 3. Create Sample Karyawan User & Profile
-        $userKaryawan = User::updateOrCreate(
-            ['email' => 'karyawan@pertamak.com'],
+        // 3. Create Sample Karyawan User & Profile (hanya bila env diset)
+        $karyawanPassword = config('seed.karyawan_password');
+
+        if (! is_string($karyawanPassword) || $karyawanPassword === '') {
+            return;
+        }
+
+        $userKaryawan = User::firstOrCreate(
+            ['email' => config('seed.karyawan_email')],
             [
                 'name' => 'Karyawan Pertamak',
-                'password' => Hash::make('password'),
+                'password' => Hash::make($karyawanPassword),
             ]
         );
         $userKaryawan->assignRole($karyawanRole);
 
-        \App\Models\Karyawan::updateOrCreate(
+        Karyawan::firstOrCreate(
             ['user_id' => $userKaryawan->id],
             [
                 'nama' => 'Karyawan Pertamak',
                 'jabatan' => 'Staff Administrasi',
-                'nip' => '199001012020011001',
-                'no_hp' => '08123456789',
             ]
         );
     }

@@ -32,13 +32,14 @@ Route::middleware(['auth:sanctum', 'last_seen'])->group(function () {
     Route::apiResource('kegiatans', KegiatanController::class);
     Route::get('karyawans', [KaryawanController::class, 'index']);
     Route::get('karyawans/{karyawan}', [KaryawanController::class, 'show']);
-    Route::apiResource('jadwal-pikets', JadwalPiketController::class);
-    
+    Route::apiResource('jadwal-pikets', JadwalPiketController::class)->only(['index', 'show']);
+
     // Admin only
     Route::middleware('role:admin')->group(function () {
         Route::get('/users/online', [UserController::class, 'online']);
         Route::apiResource('users', UserController::class);
         Route::apiResource('karyawans', KaryawanController::class)->only(['store', 'update', 'destroy']);
+        Route::apiResource('jadwal-pikets', JadwalPiketController::class)->only(['store', 'update', 'destroy']);
     });
 
     // Media Library Organizer

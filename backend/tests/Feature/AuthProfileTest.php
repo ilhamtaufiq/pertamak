@@ -2,9 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Models\Karyawan;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -105,5 +108,107 @@ class AuthProfileTest extends TestCase
             'password' => 'baru-sekali',
             'password_confirmation' => 'beda-sekali',
         ])->assertUnprocessable()->assertJsonValidationErrors('password');
+    }
+
+    public function test_login_is_throttled_after_five_failed_attempts(): void
+    {
+        for ($i = 0; $i < 5; $i++) {
+            $this->postJson('/api/login', ['email' => 'budi@example.com', 'password' => 'salah-sekali'])
+                ->assertUnprocessable();
+        }
+
+        // Percobaan keenam ditolak sementara, bahkan dengan kata sandi benar.
+        $this->postJson('/api/login', ['email' => 'budi@example.com', 'password' => 'rahasia123'])
+            ->assertTooManyRequests()
+            ->assertHeader('Retry-After');
+
+        // Akun lain dari IP yang sama tidak ikut terkunci.
+        User::factory()->create([
+            'email' => 'siti@example.com',
+            'password' => Hash::make('rahasia456'),
+        ])->assignRole('karyawan');
+
+        $this->postJson('/api/login', ['email' => 'siti@example.com', 'password' => 'rahasia456'])
+            ->assertOk();
+    }
+
+    public function test_successful_login_clears_failed_attempts(): void
+    {
+        for ($i = 0; $i < 4; $i++) {
+            $this->postJson('/api/login', ['email' => 'budi@example.com', 'password' => 'salah-sekali'])
+                ->assertUnprocessable();
+        }
+
+        $this->postJson('/api/login', ['email' => 'budi@example.com', 'password' => 'rahasia123'])
+            ->assertOk();
+
+        for ($i = 0; $i < 4; $i++) {
+            $this->postJson('/api/login', ['email' => 'budi@example.com', 'password' => 'salah-sekali'])
+                ->assertUnprocessable();
+        }
+
+        $this->postJson('/api/login', ['email' => 'budi@example.com', 'password' => 'rahasia123'])
+            ->assertOk();
+    }
+
+    public function test_user_can_update_own_nip_no_hp_and_foto(): void
+    {
+        Storage::fake('media');
+        Sanctum::actingAs($this->karyawan);
+
+        // Pengguna belum punya profil karyawan; profil dibuat otomatis.
+        $this->post('/api/me', [
+            '_method' => 'PATCH',
+            'nip' => '198001012000011001',
+            'no_hp' => '081234567890',
+            'foto' => UploadedFile::fake()->image('foto.jpg', 400, 400),
+        ], ['Accept' => 'application/json'])
+            ->assertOk()
+            ->assertJsonPath('user.karyawan.nip', '198001012000011001')
+            ->assertJsonPath('user.karyawan.no_hp', '081234567890');
+
+        $karyawan = Karyawan::where('user_id', $this->karyawan->id)->first();
+        $this->assertNotNull($karyawan);
+        $this->assertSame('Budi', $karyawan->nama);
+        $this->assertTrue($karyawan->getMedia('foto')->isNotEmpty());
+    }
+
+    public function test_profile_update_cannot_change_jabatan(): void
+    {
+        Karyawan::create([
+            'user_id' => $this->karyawan->id,
+            'nama' => 'Budi',
+            'jabatan' => 'Staf',
+        ]);
+        Sanctum::actingAs($this->karyawan);
+
+        $this->patchJson('/api/me', [
+            'nip' => '198001012000011001',
+            'jabatan' => 'Kepala UPTD',
+            'nama' => 'Nama Lain',
+        ])->assertOk();
+
+        $karyawan = Karyawan::where('user_id', $this->karyawan->id)->first();
+        $this->assertSame('198001012000011001', $karyawan->nip);
+        $this->assertSame('Staf', $karyawan->jabatan);
+        $this->assertSame('Budi', $karyawan->nama);
+    }
+
+    public function test_profile_foto_rejects_svg_uploads(): void
+    {
+        Storage::fake('media');
+        Sanctum::actingAs($this->karyawan);
+
+        $svg = UploadedFile::fake()->createWithContent(
+            'logo.svg',
+            '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(document.cookie)</script></svg>'
+        );
+
+        $this->post('/api/me', [
+            '_method' => 'PATCH',
+            'foto' => $svg,
+        ], ['Accept' => 'application/json'])->assertUnprocessable();
+
+        $this->assertDatabaseMissing('karyawans', ['user_id' => $this->karyawan->id]);
     }
 }
