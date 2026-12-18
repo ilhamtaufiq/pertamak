@@ -152,9 +152,9 @@ export function MediaPage() {
     };
 
     const getFileIcon = (mime: string) => {
-        if (mime.startsWith('image/')) return <FileImage className="w-8 h-8 text-blue-500" />;
-        if (mime.startsWith('video/')) return <FileVideo className="w-8 h-8 text-purple-500" />;
-        if (mime.includes('pdf') || mime.includes('word') || mime.includes('text')) return <FileText className="w-8 h-8 text-orange-500" />;
+        if (mime.startsWith('image/')) return <FileImage className="w-8 h-8 text-sky-600" />;
+        if (mime.startsWith('video/')) return <FileVideo className="w-8 h-8 text-sky-600" />;
+        if (mime.includes('pdf') || mime.includes('word') || mime.includes('text')) return <FileText className="w-8 h-8 text-amber-600" />;
         return <FileIcon className="w-8 h-8 text-slate-400" />;
     };
 
@@ -176,7 +176,7 @@ export function MediaPage() {
 
             {/* Uploading Progress Toast */}
             {uploadingFiles.length > 0 && (
-                <div className="fixed top-24 right-4 z-[60] w-72 glass dark:glass-dark rounded-[2rem] shadow-2xl p-5 animate-in slide-in-from-right-10 border-primary/20">
+                <div className="fixed top-24 right-4 z-[60] w-72 glass dark:glass-dark rounded-[20px] shadow-2xl p-5 animate-in slide-in-from-right-10 border-primary/20">
                     <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center gap-2">
                             <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
@@ -205,18 +205,18 @@ export function MediaPage() {
                 {/* Header Actions */}
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <h2 className="text-xl font-bold text-foreground">Media Organizer</h2>
-                        <p className="text-muted-foreground text-sm">Kelola dokumen dan file Anda.</p>
+                        <h2 className="text-[26px] font-extrabold text-foreground tracking-tight">Media</h2>
+                        <p className="text-muted-foreground text-sm">Folder, foto kegiatan, dan arsip file UPTD.</p>
                     </div>
                     <div className="flex items-center gap-2">
                         <Button
                             variant="primary"
                             size="sm"
-                            className="rounded-xl shadow-lg shadow-primary/20"
+                            className="min-h-12 px-5 font-bold shadow-md shadow-primary/20"
                             onClick={() => fileInputRef.current?.click()}
                         >
                             <Upload className="w-4 h-4 mr-2" />
-                            Upload
+                            Unggah
                         </Button>
                         <input
                             type="file"
@@ -228,7 +228,7 @@ export function MediaPage() {
                         <Button
                             variant="secondary"
                             size="sm"
-                            className="rounded-xl"
+                            className="min-h-12 px-5 font-bold border border-border bg-card hover:bg-muted"
                             onClick={() => setIsCreateFolderModalOpen(true)}
                         >
                             <Plus className="w-4 h-4 mr-2" />
@@ -242,17 +242,17 @@ export function MediaPage() {
                     <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-2 w-full sm:w-auto bg-muted/30 p-1.5 rounded-2xl border border-border/20">
                         <button
                             onClick={() => setCurrentFolderId(null)}
-                            className={`flex items-center gap-2 px-3 py-1.5 rounded-xl transition-all duration-300 whitespace-nowrap ${!currentFolderId ? 'bg-primary shadow-lg shadow-primary/30 text-white' : 'text-muted-foreground hover:bg-muted font-bold text-sm'}`}
+                            className={`flex items-center gap-2 min-h-11 px-3 py-2 rounded-full transition-all duration-300 whitespace-nowrap ${!currentFolderId ? 'bg-primary shadow-lg shadow-primary/30 text-white' : 'text-muted-foreground hover:bg-muted font-bold text-sm'}`}
                         >
                             <Home className={`w-4 h-4 ${!currentFolderId ? 'fill-white/20' : ''}`} />
-                            <span className="text-sm font-black uppercase tracking-tight">Drive</span>
+                            <span className="text-sm font-bold">Media / Semua Folder</span>
                         </button>
                         {data?.breadcrumbs.map((crumb) => (
                             <React.Fragment key={crumb.id}>
                                 <ChevronRight className="w-3 h-3 text-muted-foreground/30 shrink-0" strokeWidth={3} />
                                 <button
                                     onClick={() => setCurrentFolderId(crumb.id)}
-                                    className={`px-3 py-1.5 rounded-xl transition-all duration-300 whitespace-nowrap ${currentFolderId === crumb.id ? 'bg-primary shadow-lg shadow-primary/30 text-white font-black' : 'text-muted-foreground hover:bg-muted font-bold text-sm'}`}
+                                    className={`min-h-11 px-3 py-2 rounded-full transition-all duration-300 whitespace-nowrap ${currentFolderId === crumb.id ? 'bg-primary shadow-lg shadow-primary/30 text-white font-black' : 'text-muted-foreground hover:bg-muted font-bold text-sm'}`}
                                 >
                                     <span className="text-sm">{crumb.name}</span>
                                 </button>
@@ -263,21 +263,21 @@ export function MediaPage() {
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                         <Input
                             placeholder="Cari file/folder..."
-                            className="pl-10 h-10 rounded-xl bg-card border-border/40 focus:ring-primary/20"
+                            className="pl-10 min-h-[46px] rounded-xl bg-card border-border focus:border-primary focus:ring-primary/20"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                         />
                     </div>
-                    <div className="flex bg-muted p-1 rounded-xl shrink-0">
+                    <div className="flex bg-muted p-1 rounded-full shrink-0" role="group" aria-label="Mode tampilan media">
                         <button
                             onClick={() => setViewMode('grid')}
-                            className={`p-1.5 rounded-lg transition-all ${viewMode === 'grid' ? 'bg-white shadow-sm text-primary' : 'text-muted-foreground'}`}
+                            aria-label="Tampilan grid" aria-pressed={viewMode === 'grid'} className={`flex min-h-11 min-w-11 items-center justify-center rounded-full transition-all ${viewMode === 'grid' ? 'bg-card shadow-sm text-primary-dark dark:text-primary' : 'text-muted-foreground'}`}
                         >
                             <LayoutGrid className="w-4 h-4" />
                         </button>
                         <button
                             onClick={() => setViewMode('list')}
-                            className={`p-1.5 rounded-lg transition-all ${viewMode === 'list' ? 'bg-white shadow-sm text-primary' : 'text-muted-foreground'}`}
+                            aria-label="Tampilan daftar" aria-pressed={viewMode === 'list'} className={`flex min-h-11 min-w-11 items-center justify-center rounded-full transition-all ${viewMode === 'list' ? 'bg-card shadow-sm text-primary-dark dark:text-primary' : 'text-muted-foreground'}`}
                         >
                             <List className="w-4 h-4" />
                         </button>
@@ -301,12 +301,12 @@ export function MediaPage() {
                         .map((folder) => (
                             <Card
                                 key={`folder-${folder.id}`}
-                                className={`group relative border-border/40 hover:border-primary/30 transition-all duration-500 rounded-[2rem] cursor-pointer overflow-hidden ${viewMode === 'list' ? 'flex items-center !p-3 rounded-2xl' : 'hover:shadow-2xl hover:shadow-primary/10 hover:scale-[1.02]'}`}
+                                className={`group relative border-border/40 hover:border-primary/30 transition-all duration-500 rounded-[20px] cursor-pointer overflow-hidden ${viewMode === 'list' ? 'flex items-center !p-3 rounded-2xl' : 'hover:shadow-[0_12px_32px_rgba(15,23,42,0.10)]'}`}
                                 onClick={() => setCurrentFolderId(folder.id)}
                             >
                                 <div className={`${viewMode === 'list' ? 'absolute inset-0 bg-primary/0 group-hover:bg-primary/5 transition-colors' : ''}`} />
                                 <div className={`relative z-10 flex items-center gap-3 ${viewMode === 'grid' ? 'flex-col text-center p-5 pb-7' : 'flex-row w-full'}`}>
-                                    <div className={`${viewMode === 'grid' ? 'w-20 h-20 rounded-3xl mb-1' : 'w-10 h-10 rounded-xl'} bg-primary/5 flex items-center justify-center group-hover:bg-primary/10 group-hover:rotate-6 transition-all duration-500`}>
+                                    <div className={`${viewMode === 'grid' ? 'w-20 h-20 rounded-3xl mb-1' : 'w-10 h-10 rounded-xl'} bg-primary/5 flex items-center justify-center group-hover:bg-primary/10  transition-all duration-500`}>
                                         <FolderIcon className={`${viewMode === 'grid' ? 'w-11 h-11' : 'w-6 h-6'} text-primary fill-primary/20`} strokeWidth={1.5} />
                                     </div>
                                     <div className="min-w-0 flex-1">
@@ -314,7 +314,7 @@ export function MediaPage() {
                                         <div className="flex items-center gap-2 mt-1">
                                             <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest opacity-50">Folder</p>
                                             {isAdminUser && (
-                                                <span className="text-[9px] font-black px-2 py-0.5 bg-indigo-50 text-indigo-500 rounded-full truncate max-w-[100px]" title={`Pemilik: ${folder.owner_name}`}>
+                                                <span className="text-[9px] font-black px-2 py-0.5 bg-sky-50 text-sky-700 rounded-full truncate max-w-[100px]" title={`Pemilik: ${folder.owner_name}`}>
                                                     {folder.owner_name}
                                                 </span>
                                             )}
@@ -323,7 +323,7 @@ export function MediaPage() {
                                 </div>
                                 <div className={`${viewMode === 'grid' ? 'absolute top-3 right-3' : 'relative ml-auto'} z-30 flex items-center gap-1 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-all duration-300`}>
                                     <button
-                                        className="p-2 rounded-xl bg-white/90 dark:bg-slate-800/90 shadow-sm hover:bg-primary hover:text-white transition-colors border border-border/40"
+                                        className="flex min-h-11 min-w-11 items-center justify-center rounded-full bg-white/90 dark:bg-slate-800/90 shadow-sm hover:bg-primary hover:text-white transition-colors border border-border/40"
                                         onClick={(e) => {
                                             e.stopPropagation();
                                             handleOpenMoveModal({ type: 'folder', id: folder.id, name: folder.name });
@@ -333,7 +333,7 @@ export function MediaPage() {
                                         <MoveHorizontal className="w-4 h-4" />
                                     </button>
                                     <button
-                                        className="p-2 rounded-xl bg-white/90 dark:bg-slate-800/90 shadow-sm hover:bg-muted transition-colors border border-border/40"
+                                        className="flex min-h-11 min-w-11 items-center justify-center rounded-full bg-white/90 dark:bg-slate-800/90 shadow-sm hover:bg-muted transition-colors border border-border/40"
                                         onClick={(e) => {
                                             e.stopPropagation();
                                             setSelectedItem({ type: 'folder', id: folder.id, name: folder.name });
@@ -345,7 +345,7 @@ export function MediaPage() {
                                         <Type className="w-4 h-4 text-muted-foreground hover:text-foreground" />
                                     </button>
                                     <button
-                                        className="p-2 rounded-xl bg-white/90 dark:bg-slate-800/90 shadow-sm hover:bg-destructive/10 text-destructive transition-colors border border-border/40"
+                                        className="flex min-h-11 min-w-11 items-center justify-center rounded-full bg-white/90 dark:bg-slate-800/90 shadow-sm hover:bg-destructive/10 text-destructive transition-colors border border-border/40"
                                         onClick={(e) => {
                                             e.stopPropagation();
                                             handleDelete('folder', folder.id);
@@ -364,7 +364,7 @@ export function MediaPage() {
                         .map((file) => (
                             <Card
                                 key={`file-${file.id}`}
-                                className={`group relative border-border/40 hover:border-primary/30 transition-all duration-500 rounded-[2rem] overflow-hidden ${viewMode === 'list' ? 'flex items-center !p-3 rounded-2xl' : 'hover:shadow-2xl hover:shadow-primary/10 hover:scale-[1.02]'}`}
+                                className={`group relative border-border/40 hover:border-primary/30 transition-all duration-500 rounded-[20px] overflow-hidden ${viewMode === 'list' ? 'flex items-center !p-3 rounded-2xl' : 'hover:shadow-[0_12px_32px_rgba(15,23,42,0.10)]'}`}
                             >
                                 <div className={`${viewMode === 'list' ? 'absolute inset-0 bg-primary/0 group-hover:bg-primary/5 transition-colors' : ''}`} />
                                 <div className={`relative z-10 flex items-center gap-3 ${viewMode === 'grid' ? 'flex-col text-center p-5 pb-7' : 'flex-row w-full'}`}>
@@ -384,7 +384,7 @@ export function MediaPage() {
                                                 {formatSize(file.size)} • {format(new Date(file.created_at), 'dd MMM')}
                                             </p>
                                             {isAdminUser && (
-                                                <span className="text-[9px] font-black px-2 py-0.5 bg-indigo-50 text-indigo-500 rounded-full truncate max-w-[100px]" title={`Pemilik: ${file.owner_name}`}>
+                                                <span className="text-[9px] font-black px-2 py-0.5 bg-sky-50 text-sky-700 rounded-full truncate max-w-[100px]" title={`Pemilik: ${file.owner_name}`}>
                                                     {file.owner_name}
                                                 </span>
                                             )}
@@ -393,7 +393,7 @@ export function MediaPage() {
                                 </div>
                                 <div className={`${viewMode === 'grid' ? 'absolute top-3 right-3' : 'relative ml-auto'} z-30 flex items-center gap-1 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-all duration-300`}>
                                     <button
-                                        className="p-2 rounded-xl bg-white/90 dark:bg-slate-800/90 shadow-sm hover:bg-muted transition-colors border border-border/40"
+                                        className="flex min-h-11 min-w-11 items-center justify-center rounded-full bg-white/90 dark:bg-slate-800/90 shadow-sm hover:bg-muted transition-colors border border-border/40"
                                         onClick={(e) => {
                                             e.stopPropagation();
                                             window.open(file.url, '_blank');
@@ -403,7 +403,7 @@ export function MediaPage() {
                                         <Download className="w-4 h-4 text-primary" />
                                     </button>
                                     <button
-                                        className="p-2 rounded-xl bg-white/90 dark:bg-slate-800/90 shadow-sm hover:bg-muted transition-colors border border-border/40"
+                                        className="flex min-h-11 min-w-11 items-center justify-center rounded-full bg-white/90 dark:bg-slate-800/90 shadow-sm hover:bg-muted transition-colors border border-border/40"
                                         onClick={(e) => {
                                             e.stopPropagation();
                                             handleOpenMoveModal({ type: 'file', id: file.id, name: file.name });
@@ -413,7 +413,7 @@ export function MediaPage() {
                                         <MoveHorizontal className="w-4 h-4 text-emerald-500" />
                                     </button>
                                     <button
-                                        className="p-2 rounded-xl bg-white/90 dark:bg-slate-800/90 shadow-sm hover:bg-muted transition-colors border border-border/40"
+                                        className="flex min-h-11 min-w-11 items-center justify-center rounded-full bg-white/90 dark:bg-slate-800/90 shadow-sm hover:bg-muted transition-colors border border-border/40"
                                         onClick={(e) => {
                                             e.stopPropagation();
                                             setSelectedItem({ type: 'file', id: file.id, name: file.name });
@@ -425,7 +425,7 @@ export function MediaPage() {
                                         <Type className="w-4 h-4 text-muted-foreground hover:text-foreground" />
                                     </button>
                                     <button
-                                        className="p-2 rounded-xl bg-white/90 dark:bg-slate-800/90 shadow-sm hover:bg-destructive/10 text-destructive transition-colors border border-border/40"
+                                        className="flex min-h-11 min-w-11 items-center justify-center rounded-full bg-white/90 dark:bg-slate-800/90 shadow-sm hover:bg-destructive/10 text-destructive transition-colors border border-border/40"
                                         onClick={(e) => {
                                             e.stopPropagation();
                                             handleDelete('file', file.id);

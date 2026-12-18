@@ -102,19 +102,20 @@ export function OnlineUsersMapPage({ onBack }: { onBack: () => void }) {
                     <div>
                         <div className="flex items-center gap-2 mb-0.5">
                             <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
-                            <span className="text-[10px] font-black text-emerald-600 uppercase tracking-widest">Live Monitoring</span>
+                            <span className="text-[11px] font-bold text-emerald-600 uppercase tracking-[0.14em]">Petugas Online</span>
                         </div>
-                        <h2 className="text-2xl font-black text-foreground tracking-tight">Peta Tim Lapangan</h2>
+                        <h2 className="text-[26px] font-extrabold text-foreground tracking-tight">Peta Lokasi</h2>
                     </div>
                 </div>
 
                 <div className="hidden sm:flex flex-col items-end">
-                    <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-tighter">Total Online</span>
+                    <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wide">Total Online</span>
                     <span className="text-lg font-black text-primary tabular-nums leading-none">{onlineUsers.length}</span>
                 </div>
             </div>
 
-            <div className="flex-1 relative rounded-[2.5rem] overflow-hidden border border-border/40 shadow-2xl group min-h-[320px]">
+            <div className="grid flex-1 grid-cols-1 gap-4 lg:grid-cols-[1.4fr_0.9fr] min-h-0">
+            <div className="relative rounded-[20px] overflow-hidden border border-border shadow-sm min-h-[380px]">
                 <MapContainer
                     center={defaultCenter}
                     zoom={13}
@@ -168,14 +169,14 @@ export function OnlineUsersMapPage({ onBack }: { onBack: () => void }) {
                 </MapContainer>
 
                 {/* Glassmorphism Status Overlay */}
-                <div className="absolute bottom-6 left-6 right-6 z-[1000] animate-in fade-in slide-in-from-bottom-4 duration-700 delay-300">
-                    <div className="bg-white/70 dark:bg-slate-950/70 backdrop-blur-xl border border-white/20 dark:border-white/5 p-4 rounded-3xl shadow-[0_8px_32px_rgba(0,0,0,0.12)] flex items-center justify-between gap-4">
+                <div className="absolute top-4 left-4 z-[1000] max-w-[280px]">
+                    <div className="bg-card/95 backdrop-blur border border-border p-4 rounded-2xl shadow-lg flex items-center justify-between gap-4">
                         <div className="flex items-center gap-4">
                             <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center shrink-0 shadow-inner">
                                 <MapPin className="w-6 h-6 text-primary" />
                             </div>
                             <div className="min-w-0">
-                                <h3 className="text-sm font-black text-foreground tracking-tight">
+                                <h3 className="text-sm font-bold text-foreground tracking-tight">
                                     {usersWithLocation.length} Petugas Terdeteksi
                                 </h3>
                                 <p className="text-[11px] text-muted-foreground font-medium leading-none mt-1">
@@ -202,6 +203,43 @@ export function OnlineUsersMapPage({ onBack }: { onBack: () => void }) {
                         </div>
                     </div>
                 </div>
+            </div>
+
+            <aside className="rounded-[20px] border border-border bg-card p-5 shadow-sm overflow-y-auto">
+                <h3 className="text-base font-bold text-foreground">Daftar petugas online</h3>
+                <p className="mt-1 text-xs text-muted-foreground">
+                    {usersWithLocation.length} terdeteksi GPS dari {onlineUsers.length} petugas online.
+                </p>
+                {onlineUsers.length === 0 ? (
+                    <p className="py-8 text-sm text-muted-foreground">Tidak ada petugas online saat ini.</p>
+                ) : (
+                    <ul className="mt-4 space-y-2">
+                        {onlineUsers.map((user) => {
+                            const hasLocation = usersWithLocation.some((u) => u.id === user.id);
+                            return (
+                                <li key={user.id} className={`flex min-h-14 items-center gap-3 rounded-2xl border border-border/60 p-3 ${hasLocation ? '' : 'opacity-60'}`}>
+                                    <Avatar
+                                        src={user.karyawan?.foto?.thumb}
+                                        alt={user.name}
+                                        size="sm"
+                                        className="border border-border"
+                                        fallback={<UserIcon className="w-4 h-4 text-muted-foreground" />}
+                                    />
+                                    <span className="min-w-0">
+                                        <span className="block text-sm font-bold text-foreground leading-snug break-words">{user.name}</span>
+                                        <span className="block text-xs text-muted-foreground mt-0.5">
+                                            {hasLocation ? 'GPS terdeteksi' : 'Belum memperbarui GPS'}
+                                            {user.karyawan?.jabatan ? ` · ${user.karyawan.jabatan}` : ''}
+                                            {user.last_seen ? ` · aktif ${formatDistanceToNow(new Date(user.last_seen), { addSuffix: true, locale: id })}` : ''}
+                                        </span>
+                                    </span>
+                                    <span className={`ml-auto h-2.5 w-2.5 shrink-0 rounded-full ${hasLocation ? 'bg-emerald-500' : 'bg-slate-300'}`} aria-hidden="true" />
+                                </li>
+                            );
+                        })}
+                    </ul>
+                )}
+            </aside>
             </div>
 
             <style dangerouslySetInnerHTML={{

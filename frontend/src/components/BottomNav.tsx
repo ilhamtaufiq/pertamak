@@ -1,78 +1,184 @@
-import { Home, Plus, ClipboardList, User, FolderOpen } from 'lucide-react';
-import { Button } from './ui';
+import { useState } from 'react';
+import {
+    Home,
+    Plus,
+    ClipboardList,
+    User,
+    FolderOpen,
+    Users,
+    Calendar,
+    MapPin,
+    Shield,
+    LayoutGrid,
+    X,
+} from 'lucide-react';
+import type { PageType } from './AppSidebar';
 
 interface BottomNavProps {
     onAddClick: () => void;
-    onPageChange: (page: 'home' | 'kegiatan' | 'karyawan' | 'piket' | 'users' | 'map' | 'profile' | 'media') => void;
+    onPageChange: (page: PageType) => void;
     activePage: string;
+    isAdmin?: boolean;
 }
 
-export function BottomNav({ onAddClick, onPageChange, activePage }: BottomNavProps) {
+const mainItems: { id: PageType; label: string; icon: typeof Home }[] = [
+    { id: 'home', label: 'Beranda', icon: Home },
+    { id: 'kegiatan', label: 'Jurnal', icon: ClipboardList },
+    { id: 'media', label: 'Media', icon: FolderOpen },
+    { id: 'profile', label: 'Profil', icon: User },
+];
+
+export function BottomNav({ onAddClick, onPageChange, activePage, isAdmin = false }: BottomNavProps) {
+    const [moreOpen, setMoreOpen] = useState(false);
+
+    const moreItems: { id: PageType; label: string; description: string; icon: typeof Home }[] = [
+        { id: 'karyawan', label: 'Karyawan', description: 'Data pegawai', icon: Users },
+        { id: 'piket', label: 'Jadwal Piket', description: 'Jadwal kerja malam', icon: Calendar },
+        ...(isAdmin
+            ? [
+                  { id: 'map' as PageType, label: 'Peta Lokasi', description: 'Pantau tim lapangan', icon: MapPin },
+                  { id: 'users' as PageType, label: 'Pengguna', description: 'Kelola akun', icon: Shield },
+              ]
+            : []),
+    ];
+
+    const go = (page: PageType) => {
+        setMoreOpen(false);
+        onPageChange(page);
+    };
+
+    const moreActive = moreItems.some((item) => item.id === activePage);
+
     return (
-        <nav className="md:hidden fixed bottom-6 left-1/2 -translate-x-1/2 w-[calc(100%-2.5rem)] max-w-lg z-50">
-            <div className="bg-white/70 dark:bg-slate-900/70 backdrop-blur-2xl border border-white/40 dark:border-white/10 rounded-[2rem] shadow-[0_20px_50px_rgba(0,0,0,0.15)] px-2 py-2 flex items-center justify-between">
-
-                {/* Home */}
-                <button
-                    onClick={() => onPageChange('home')}
-                    className={`flex-1 flex flex-col items-center justify-center py-2 transition-all duration-300 rounded-2xl ${activePage === 'home'
-                        ? 'text-primary scale-110'
-                        : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
-                        }`}
-                >
-                    <Home className={`w-5 h-5 ${activePage === 'home' ? 'fill-primary/10' : ''}`} />
-                    <span className="text-[10px] font-bold mt-1 uppercase tracking-tighter">Beranda</span>
-                </button>
-
-                {/* Media Library */}
-                <button
-                    onClick={() => onPageChange('media')}
-                    className={`flex-1 flex flex-col items-center justify-center py-2 transition-all duration-300 rounded-2xl ${activePage === 'media'
-                        ? 'text-primary scale-110'
-                        : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
-                        }`}
-                >
-                    <FolderOpen className={`w-5 h-5 ${activePage === 'media' ? 'fill-primary/10' : ''}`} />
-                    <span className="text-[10px] font-bold mt-1 uppercase tracking-tighter">Media</span>
-                </button>
-
-                {/* FAB: Add */}
-                <div className="px-2">
-                    <Button
-                        variant="primary"
-                        isIconOnly
-                        onClick={onAddClick}
-                        className="w-14 h-14 rounded-full shadow-lg shadow-primary/30 hover:scale-110 hover:rotate-90 transition-all duration-500 bg-primary border-none"
+        <>
+            {moreOpen && (
+                <div className="md:hidden fixed inset-0 z-[55]">
+                    <button
+                        type="button"
+                        aria-label="Tutup menu lainnya"
+                        className="absolute inset-0 bg-slate-900/50"
+                        onClick={() => setMoreOpen(false)}
+                    />
+                    <div
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label="Menu lainnya"
+                        className="absolute inset-x-3 bottom-24 rounded-[20px] border border-border bg-card p-3 shadow-2xl"
                     >
-                        <Plus className="w-8 h-8 text-white" strokeWidth={3} />
-                    </Button>
+                        <div className="flex items-center justify-between px-2 pb-2">
+                            <p className="text-sm font-extrabold text-foreground">Menu lainnya</p>
+                            <button
+                                type="button"
+                                aria-label="Tutup"
+                                onClick={() => setMoreOpen(false)}
+                                className="flex min-h-11 min-w-11 items-center justify-center rounded-full text-muted-foreground hover:bg-muted"
+                            >
+                                <X className="w-5 h-5" />
+                            </button>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                            {moreItems.map((item) => {
+                                const Icon = item.icon;
+                                const active = activePage === item.id;
+                                return (
+                                    <button
+                                        key={item.id}
+                                        type="button"
+                                        onClick={() => go(item.id)}
+                                        className={`flex min-h-14 items-center gap-3 rounded-2xl border p-3 text-left transition-colors ${
+                                            active
+                                                ? 'border-primary/30 bg-sky-50 text-primary-dark dark:bg-primary/15 dark:text-primary'
+                                                : 'border-border bg-card text-foreground hover:bg-muted'
+                                        }`}
+                                    >
+                                        <Icon className="w-5 h-5 shrink-0 text-primary" />
+                                        <span className="min-w-0">
+                                            <span className="block text-sm font-bold leading-tight">{item.label}</span>
+                                            <span className="block text-[11px] text-muted-foreground leading-tight mt-0.5">
+                                                {item.description}
+                                            </span>
+                                        </span>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </div>
                 </div>
+            )}
 
-                {/* Kegiatan / Jurnal */}
-                <button
-                    onClick={() => onPageChange('kegiatan')}
-                    className={`flex-1 flex flex-col items-center justify-center py-2 transition-all duration-300 rounded-2xl ${activePage === 'kegiatan'
-                        ? 'text-primary scale-110'
-                        : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
-                        }`}
-                >
-                    <ClipboardList className={`w-5 h-5 ${activePage === 'kegiatan' ? 'fill-primary/10' : ''}`} />
-                    <span className="text-[10px] font-bold mt-1 uppercase tracking-tighter">Jurnal</span>
-                </button>
+            <nav
+                aria-label="Navigasi utama"
+                className="md:hidden fixed bottom-0 inset-x-0 z-50 border-t border-border bg-card/95 backdrop-blur-xl"
+                style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+            >
+                <div className="mx-auto flex max-w-lg items-stretch justify-between px-2 py-1.5">
+                    {mainItems.slice(0, 2).map((item) => (
+                        <NavButton
+                            key={item.id}
+                            label={item.label}
+                            icon={item.icon}
+                            active={activePage === item.id}
+                            onClick={() => go(item.id)}
+                        />
+                    ))}
 
-                {/* Profil */}
-                <button
-                    onClick={() => onPageChange('profile')}
-                    className={`flex-1 flex flex-col items-center justify-center py-2 transition-all duration-300 rounded-2xl ${activePage === 'profile'
-                        ? 'text-primary scale-110'
-                        : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
-                        }`}
-                >
-                    <User className={`w-5 h-5 ${activePage === 'profile' ? 'fill-primary/10' : ''}`} />
-                    <span className="text-[10px] font-bold mt-1 uppercase tracking-tighter">Profil</span>
-                </button>
+                    <div className="flex items-center px-1">
+                        <button
+                            type="button"
+                            aria-label="Tambah kegiatan"
+                            onClick={onAddClick}
+                            className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-white shadow-lg shadow-primary/30 transition-transform active:scale-95"
+                        >
+                            <Plus className="w-6 h-6" strokeWidth={2.5} />
+                        </button>
+                    </div>
 
-            </div>
-        </nav>
+                    {mainItems.slice(2).map((item) => (
+                        <NavButton
+                            key={item.id}
+                            label={item.label}
+                            icon={item.icon}
+                            active={activePage === item.id}
+                            onClick={() => go(item.id)}
+                        />
+                    ))}
+
+                    <NavButton
+                        label="Lainnya"
+                        icon={LayoutGrid}
+                        active={moreActive || moreOpen}
+                        onClick={() => setMoreOpen((open) => !open)}
+                    />
+                </div>
+            </nav>
+        </>
+    );
+}
+
+function NavButton({
+    label,
+    icon: Icon,
+    active,
+    onClick,
+}: {
+    label: string;
+    icon: typeof Home;
+    active: boolean;
+    onClick: () => void;
+}) {
+    return (
+        <button
+            type="button"
+            aria-current={active ? 'page' : undefined}
+            onClick={onClick}
+            className={`flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1.5 transition-colors ${
+                active
+                    ? 'bg-sky-50 text-primary-dark dark:bg-primary/15 dark:text-primary'
+                    : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+            }`}
+        >
+            <Icon className="w-5 h-5" />
+            <span className="text-[11px] font-semibold leading-none">{label}</span>
+        </button>
     );
 }

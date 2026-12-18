@@ -23,16 +23,18 @@
 
     <link rel="icon" href="{{ asset('logo.png') }}">
     <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700,800" rel="stylesheet" />
+    <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800" rel="stylesheet" />
     <style>
         /*! tailwindcss v4.0.7 | MIT License | https://tailwindcss.com */
         @layer theme {
             :root {
-                --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+                --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
                 --color-primary: #0EA5E9;
                 --color-primary-dark: #0284C7;
                 --color-primary-light: #38BDF8;
                 --color-secondary: #0F172A;
+                --color-park: #16A34A;
+                --color-park-soft: #F0FDF4;
                 --spacing: .25rem;
             }
         }
@@ -51,10 +53,11 @@
                 line-height: 1.6;
             }
             a { color: inherit; text-decoration: none; }
+            :focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
             img { max-width: 100%; height: auto; }
         }
 
-        .container { max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; }
+        .container { max-width: 1180px; margin: 0 auto; padding: 0 1.5rem; }
 
         /* Navbar */
         .navbar {
@@ -91,7 +94,7 @@
             display: inline-flex;
             align-items: center;
             gap: 0.5rem;
-            padding: 0.6rem 1.5rem;
+            padding: 0.6rem 1.5rem; min-height: 44px;
             background: var(--color-primary);
             color: #fff;
             font-weight: 600;
@@ -588,6 +591,40 @@
             font-size: .8rem;
         }
         .footer strong { color: #e2e8f0; }
+
+        /* Hero terang sesuai prototipe redesain */
+        .hero { min-height: auto; background: #f8fafc; color: var(--color-secondary); }
+        .hero-bg { display: none; }
+        .hero-inner { padding: 8.5rem 0 3.5rem; }
+        .hero-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 28px; align-items: center; }
+        .hero-content { max-width: 640px; }
+        .hero-badge { background: #f0f9ff; color: var(--color-primary-dark); border: 1px solid #e0f2fe; backdrop-filter: none; text-transform: none; letter-spacing: 0; font-size: .8125rem; }
+        .hero-content h1 { color: var(--color-secondary); text-shadow: none; font-size: clamp(2rem, 5vw, 3.25rem); line-height: 1.02; }
+        .hero-content h1 span { color: var(--color-primary-dark); }
+        .hero-sub { color: #334155; text-shadow: none; font-size: 1.0625rem; max-width: 620px; }
+        .btn-primary { border-radius: 9999px; min-height: 56px; padding: .9rem 1.75rem; }
+        .btn-outline { border-radius: 9999px; min-height: 56px; background: #fff; color: var(--color-secondary); border: 1.5px solid #e2e8f0; backdrop-filter: none; }
+        .btn-outline:hover { background: #f0f9ff; border-color: var(--color-primary); color: var(--color-primary-dark); }
+        .hero-note { font-size: .8125rem; color: #64748b; margin-top: .25rem; }
+        .hero-summary { background: #fff; border: 1px solid #e2e8f0; border-radius: 24px; padding: 18px; box-shadow: 0 4px 24px rgba(15,23,42,.06), 0 1px 3px rgba(15,23,42,.05); }
+        .hero-summary img { width: 100%; height: 150px; object-fit: cover; border-radius: 16px; margin-bottom: 14px; }
+        .hero-summary h2 { font-size: .875rem; text-transform: uppercase; letter-spacing: .06em; color: #64748b; margin-bottom: 12px; }
+        .mini-kpi { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .mini-kpi div { background: #f8fafc; border-radius: 16px; padding: 14px; }
+        .mini-kpi strong { display: block; font-size: 1.625rem; line-height: 1.1; color: var(--color-secondary); font-variant-numeric: tabular-nums; }
+        .mini-kpi span { font-size: .8125rem; color: #64748b; }
+        .mini-kpi .warn strong { color: #d97706; }
+        .hero-alert { margin-top: 12px; background: #fffbeb; border: 1px solid #fde68a; color: #92400e; border-radius: 16px; padding: 12px 14px; font-size: .875rem; font-weight: 600; }
+        .hero-summary .source { margin-top: 12px; font-size: .75rem; color: #94a3b8; }
+        .stats-bar { border-radius: 24px; margin: 0 1.5rem; }
+        .feature-icon svg { width: 24px; height: 24px; }
+        .eco-card { border-top: 4px solid var(--color-primary); }
+        .eco-card.park { border-top-color: var(--color-park); }
+        .faq-item summary { min-height: 44px; }
+        @media (max-width: 900px) {
+            .hero-grid { grid-template-columns: 1fr; }
+            .hero-inner { padding: 6.5rem 0 2.5rem; }
+        }
     </style>
 
 <body>
@@ -596,7 +633,7 @@
         <div class="container navbar-inner">
             <a href="{{ url('/') }}" class="navbar-logo">
                 <img src="{{ asset('logo.png') }}" alt="Logo Pertamak" width="40" height="40">
-                Pertamak <span>Hub</span>
+                <span>Pertamak <span class="accent">Hub</span><small style="display:block;font-size:.7rem;font-weight:600;color:#64748b;line-height:1.25;">UPTD Pertamanan &amp; Pemakaman · Disperkim Cianjur</small></span>
             </a>
             <div class="navbar-links">
                 <a href="#fitur" class="nav-link nav-link-hide-sm">Fitur</a>
@@ -612,45 +649,40 @@
         </div>
     </nav>
 
-    <!-- Hero — Tugu Gentur full-bleed -->
+    <!-- Hero -->
     <section class="hero">
-        <div class="hero-bg" aria-hidden="true">
-            <img
-                src="{{ asset('images/hero-gentur.jpg') }}"
-                alt=""
-                width="1920"
-                height="1080"
-                loading="eager"
-                decoding="async"
-                fetchpriority="high"
-            >
-            <div class="hero-overlay"></div>
-        </div>
         <div class="container hero-inner">
-            <div class="hero-content">
-                <div class="hero-badge">
-                    <span>✦</span> UPTD Pertamanan &amp; Pemakaman · Disperkim Cianjur
+            <div class="hero-grid">
+                <div class="hero-content">
+                    <div class="hero-badge">Sistem internal petugas lapangan</div>
+                    <h1>Monitoring kegiatan lapangan <span>dalam satu tempat.</span></h1>
+                    <p class="hero-sub">
+                        Pertamak Hub untuk UPTD Pertamanan dan Pemakaman Disperkim Cianjur:
+                        jurnal SKP, jadwal piket, media library, data karyawan, dan peta petugas.
+                    </p>
+                    <div class="hero-actions">
+                        <a href="{{ secure_url('/dashboard/') }}" class="btn-primary">
+                            Masuk Dashboard
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                        </a>
+                        <a href="{{ $simanUrl }}" class="btn-outline" target="_blank" rel="noopener">Buka SIMAN — Layanan Pemakaman Publik</a>
+                    </div>
+                    <p class="hero-note">SIMAN adalah layanan terpisah untuk data makam dan mobil jenazah. Dashboard Pertamak khusus pegawai yang memiliki akun.</p>
                 </div>
-                <h1>
-                    <span>Pertamak Hub</span>
-                </h1>
-                <p class="hero-sub">
-                    Platform digital untuk monitoring kegiatan lapangan, jurnal SKP,
-                    jadwal piket, media library, dan peta petugas — terintegrasi dengan
-                    SIMAN untuk layanan pemakaman publik.
-                </p>
-                <div class="hero-actions">
-                    <a href="{{ secure_url('/dashboard/') }}" class="btn-primary">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
-                        Masuk ke Dashboard
-                    </a>
-                    <a href="#fitur" class="btn-outline">Lihat Fitur</a>
-                    <a href="{{ $simanUrl }}" class="btn-outline" target="_blank" rel="noopener">Buka SIMAN ↗</a>
-                </div>
-                <p class="hero-credit">
-                    Foto: Tugu Gentur / Gentur Lamp Monument ·
-                    <a href="https://commons.wikimedia.org/wiki/File:Gentur_Lamp_Monument_2022.jpg" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>
-                </p>
+                <aside class="hero-summary" aria-label="Ringkasan operasional">
+                    <img src="{{ asset('images/hero-gentur.jpg') }}" alt="Tugu Gentur, Cianjur" width="800" height="450" loading="eager" decoding="async">
+                    <h2>Ringkasan Operasional</h2>
+                    <div class="mini-kpi">
+                        <div><strong>{{ number_format($stats['kegiatan'] ?? 0) }}</strong><span>Jurnal kegiatan</span></div>
+                        <div><strong>{{ number_format($stats['karyawan'] ?? 0) }}</strong><span>Data pegawai</span></div>
+                        <div class="{{ ($stats['piket_hari_ini'] ?? 0) === 0 ? 'warn' : '' }}"><strong>{{ number_format($stats['piket_hari_ini'] ?? 0) }}</strong><span>Piket hari ini</span></div>
+                        <div><strong>{{ number_format($stats['users'] ?? 0) }}</strong><span>Pengguna sistem</span></div>
+                    </div>
+                    @if(($stats['piket_hari_ini'] ?? 0) === 0)
+                        <p class="hero-alert">Piket hari ini belum ada petugas terjadwal.</p>
+                    @endif
+                    <p class="source">Angka diambil langsung dari data sistem. Foto: Tugu Gentur, <a href="https://commons.wikimedia.org/wiki/File:Gentur_Lamp_Monument_2022.jpg" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">Wikimedia Commons</a>.</p>
+                </aside>
             </div>
         </div>
     </section>
@@ -660,47 +692,47 @@
         <div class="container">
             <div class="section-title">
                 <h2>Fitur Operasional</h2>
-                <p>Semua tools harian petugas dan admin dalam satu dashboard.</p>
+                <p>Fitur harian petugas dan admin dalam satu dashboard.</p>
             </div>
             <div class="features-grid">
                 <div class="feature-card">
-                    <div class="feature-icon" style="background:#eff6ff;color:#2563eb;">📋</div>
+                    <div class="feature-icon" style="background:#f0f9ff;color:#0284c7;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h4"/></svg></div>
                     <h3>Jurnal Kegiatan SKP</h3>
-                    <p>Catat dan pantau aktivitas harian pegawai terintegrasi target SKP, lengkap dengan lokasi &amp; dokumentasi.</p>
+                    <p>Catat aktivitas harian pegawai lengkap dengan lokasi, foto dokumentasi, dan ekspor laporan.</p>
                 </div>
                 <div class="feature-card">
-                    <div class="feature-icon" style="background:#f0fdf4;color:#16a34a;">👥</div>
+                    <div class="feature-icon" style="background:#f0fdf4;color:#16a34a;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
                     <h3>Manajemen Karyawan</h3>
-                    <p>Kelola data pegawai, riwayat tugas, dan pembagian kerja secara terpusat.</p>
+                    <p>Kelola data pegawai UPTD secara terpusat.</p>
                 </div>
                 <div class="feature-card">
-                    <div class="feature-icon" style="background:#fff7ed;color:#ea580c;">📅</div>
+                    <div class="feature-icon" style="background:#fffbeb;color:#d97706;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
                     <h3>Jadwal Piket</h3>
-                    <p>Atur jadwal piket harian, shift, dan pantau kehadiran petugas lapangan.</p>
+                    <p>Atur jadwal piket malam mingguan dan lihat hari yang belum ada petugasnya.</p>
                 </div>
                 <div class="feature-card">
-                    <div class="feature-icon" style="background:#faf5ff;color:#9333ea;">🗂️</div>
+                    <div class="feature-icon" style="background:#f0f9ff;color:#0284c7;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg></div>
                     <h3>Media Library</h3>
                     <p>Simpan foto kegiatan, laporan lapangan, dan arsip digital terorganisir folder.</p>
                 </div>
                 <div class="feature-card">
-                    <div class="feature-icon" style="background:#fef2f2;color:#dc2626;">📍</div>
+                    <div class="feature-icon" style="background:#f0fdf4;color:#16a34a;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></div>
                     <h3>Peta Online</h3>
                     <p>Pantau lokasi petugas dan sebaran aktivitas di lapangan secara visual.</p>
                 </div>
                 <div class="feature-card">
-                    <div class="feature-icon" style="background:#f0f9ff;color:#0284c7;">📊</div>
+                    <div class="feature-icon" style="background:#f0f9ff;color:#0284c7;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M9 15v-2M12 15V9M15 15v-4"/></svg></div>
                     <h3>Laporan &amp; Ekspor</h3>
-                    <p>Rekap jurnal dan ekspor dokumen SKP format DOCX siap cetak.</p>
+                    <p>Rekap jurnal dan ekspor laporan format PDF dan DOCX siap cetak.</p>
                 </div>
                 <div class="feature-card coming-soon">
-                    <div class="feature-icon" style="background:#fefce8;color:#ca8a04;">📢</div>
+                    <div class="feature-icon" style="background:#fefce8;color:#ca8a04;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3Z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></div>
                     <div class="cs-overlay"><span class="cs-badge">Segera Hadir</span></div>
                     <h3>Publikasi</h3>
                     <p>Halaman publikasi resmi untuk pengumuman dan informasi kegiatan UPTD.</p>
                 </div>
                 <a href="{{ $simanUrl }}" class="feature-card" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:block;position:relative;">
-                    <div class="feature-icon" style="background:#fce7f3;color:#db2777;">⚰️</div>
+                    <div class="feature-icon" style="background:#f0fdf4;color:#16a34a;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M7 7h10"/><path d="M5 22h14"/></svg></div>
                     <div class="cs-overlay" style="position:absolute;top:0.75rem;right:0.75rem;">
                         <span class="link-badge">Live →</span>
                     </div>
@@ -708,7 +740,7 @@
                     <p>Sistem Informasi Pemakaman: TPU, makam, ahli waris, QR code, dan mobil jenazah.</p>
                 </a>
                 <a href="{{ $simanUrl }}/layanan/mobiljenazah" class="feature-card" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:block;position:relative;">
-                    <div class="feature-icon" style="background:#e0f2fe;color:#0284c7;">🚐</div>
+                    <div class="feature-icon" style="background:#e0f2fe;color:#0284c7;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18H3c-.6 0-1-.4-1-1V7c0-.6.4-1 1-1h10c.6 0 1 .4 1 1v11"/><path d="M14 9h4l4 4v4c0 .6-.4 1-1 1h-2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/><path d="M9 18h6"/></svg></div>
                     <div class="cs-overlay" style="position:absolute;top:0.75rem;right:0.75rem;">
                         <span class="link-badge">Via SIMAN →</span>
                     </div>
@@ -752,13 +784,13 @@
             </div>
             <div class="eco-grid">
                 <div class="eco-card">
-                    <span class="eco-badge live">● Live</span>
+                    <span class="eco-badge live">Live</span>
                     <h3>Pertamak Hub</h3>
                     <p>Dashboard petugas &amp; admin: jurnal SKP, karyawan, piket, media, peta, dan laporan. Akses web + aplikasi mobile.</p>
                     <a href="{{ secure_url('/dashboard/') }}" class="eco-cta">Masuk dashboard →</a>
                 </div>
-                <a href="{{ $simanUrl }}" class="eco-card" target="_blank" rel="noopener noreferrer">
-                    <span class="eco-badge live">● Live</span>
+                <a href="{{ $simanUrl }}" class="eco-card park" target="_blank" rel="noopener noreferrer">
+                    <span class="eco-badge live">Live</span>
                     <h3>SIMAN</h3>
                     <p>Sistem Informasi Manajemen Pemakaman: data TPU, makam, ahli waris, QR di lapangan, dan status mobil jenazah.</p>
                     <span class="eco-cta">Buka SIMAN ↗</span>
@@ -826,7 +858,7 @@
                 </details>
                 <details class="faq-item">
                     <summary>Bagaimana cara membuat laporan SKP?</summary>
-                    <div class="faq-body">Dari menu kegiatan/jurnal, gunakan fitur ekspor DOCX untuk menghasilkan dokumen rekap siap cetak.</div>
+                    <div class="faq-body">Dari menu Jurnal SKP, gunakan ekspor PDF atau DOCX untuk menghasilkan dokumen rekap siap cetak.</div>
                 </details>
                 <details class="faq-item">
                     <summary>Di mana warga mencari data makam?</summary>
@@ -840,13 +872,13 @@
     <section class="section" style="text-align:center; background:#f8fafc;">
         <div class="container">
             <div class="section-title">
-                <h2>Siap Memulai?</h2>
-                <p>Kelola kegiatan pertamanan &amp; pemakaman lebih efisien dan transparan.</p>
+                <h2>Mulai dari Dashboard</h2>
+                <p>Masuk dengan akun pegawai untuk mengelola kegiatan pertamanan dan pemakaman.</p>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center;">
                 <a href="{{ secure_url('/dashboard/') }}" class="btn-primary">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
-                    Masuk ke Dashboard
+                    Masuk Dashboard
                 </a>
                 <a href="{{ $simanUrl }}" class="btn-outline" target="_blank" rel="noopener">Buka SIMAN ↗</a>
             </div>

@@ -44,10 +44,10 @@ const LoginPage: React.FC = () => {
                         <img src="/logo.png" alt="Cianjur Kab Logo" className="w-full h-full object-contain" />
                     </div>
                     <h1 className="text-2xl font-bold tracking-tight text-foreground">
-                        Selamat Datang
+                        Masuk Pertamak Hub
                     </h1>
-                    <p className="text-sm text-muted-foreground italic">
-                        Layanan Administrasi UPTD Pertamanan dan Pemakaman Disperkim Cianjur
+                    <p className="text-sm text-muted-foreground">
+                        UPTD Pertamanan dan Pemakaman, Disperkim Kabupaten Cianjur
                     </p>
                 </div>
 
@@ -56,7 +56,7 @@ const LoginPage: React.FC = () => {
                         <Input
                             label="Email"
                             type="email"
-                            placeholder="admin@pertamak.com"
+                            placeholder="nama@pertamak.cianjur.space" autoComplete="username"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             required
@@ -64,18 +64,16 @@ const LoginPage: React.FC = () => {
 
                         <div className="space-y-1">
                             <Input
-                                label="Password"
+                                label="Kata Sandi"
                                 type="password"
-                                placeholder="••••••••"
+                                placeholder="Kata sandi" autoComplete="current-password"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
                                 required
                             />
-                            <div className="flex justify-end">
-                                <button type="button" className="text-xs text-primary font-medium hover:underline">
-                                    Lupa Password?
-                                </button>
-                            </div>
+                            <p className="text-xs text-muted-foreground">
+                                Lupa kata sandi? Hubungi admin UPTD untuk reset akun.
+                            </p>
                         </div>
 
                         {error && (
@@ -97,7 +95,7 @@ const LoginPage: React.FC = () => {
 
                 {/* Footer Info */}
                 <p className="text-center text-xs text-muted-foreground">
-                    Build with ❤️ for Pertamak Hub
+                    Pertamak Hub — UPTD Pertamanan dan Pemakaman Cianjur
                 </p>
             </div>
 

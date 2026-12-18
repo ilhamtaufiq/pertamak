@@ -1,16 +1,20 @@
-@import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@8..144,100..1000&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Google Sans Flex", "Inter", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
   /* Kitabisa-inspired Sky Blue palette */
-  --color-primary: #1bbaf5;
+  --color-primary: #0ea5e9;
+  --color-primary-dark: #0284c7;
+  --color-park: #16a34a;
+  --color-park-soft: #f0fdf4;
   --color-primary-foreground: #ffffff;
   --color-secondary: #64748b;
   --color-secondary-foreground: #ffffff;
   --color-destructive: #ef4444;
-  --color-success: #22c55e;
+  --color-success: #16a34a;
   --color-warning: #f59e0b;
 
   /* Background */
@@ -24,7 +28,7 @@
   /* Border */
   --color-border: #e2e8f0;
   --color-input: #e2e8f0;
-  --color-ring: #1bbaf5;
+  --color-ring: #0284c7;
 
   /* Radius - more rounded like kitabisa */
   --radius-sm: 0.375rem;
@@ -34,7 +38,7 @@
   --radius-2xl: 1.25rem;
 
   /* Shadows */
-  --shadow-card: 0 2px 8px rgba(152, 152, 152, 0.15);
+  --shadow-card: 0 4px 24px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.05);
   --shadow-nav: 0 -2px 10px rgba(0, 0, 0, 0.08);
 }
 
@@ -50,7 +54,13 @@
   body {
     @apply bg-background text-foreground antialiased;
     font-family: var(--font-sans);
+    line-height: 1.55;
     padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
   }
 }
 

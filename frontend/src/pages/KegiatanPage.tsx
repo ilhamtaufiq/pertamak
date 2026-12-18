@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { MapPin, Filter, FileText, Printer, Plus } from 'lucide-react';
+import { MapPin, Filter, FileText, Printer, Plus, Search } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient, useInfiniteQuery } from '@tanstack/react-query';
 import { useInView } from 'react-intersection-observer';
 import { format } from 'date-fns';
@@ -29,6 +29,7 @@ export function KegiatanPage() {
     const [filterMonth, setFilterMonth] = useState<string>('');
     const [filterYear, setFilterYear] = useState<string>('');
     const [filterUser, setFilterUser] = useState<string>('');
+    const [searchQuery, setSearchQuery] = useState<string>('');
 
     const isAdmin = user?.roles?.some(r => r.name === 'admin');
 
@@ -75,8 +76,16 @@ export function KegiatanPage() {
         return infiniteData?.pages.flatMap(page => page.data) || [];
     }, [infiniteData]);
 
-    // Data used for display (already filtered on server, but can still apply client filters if needed)
-    const filteredData = flattedData;
+    // Pencarian teks menyaring data yang sudah termuat (uraian, lokasi, petugas)
+    const filteredData = useMemo(() => {
+        const query = searchQuery.trim().toLowerCase();
+        if (!query) return flattedData;
+        return flattedData.filter((k) =>
+            k.uraian_kegiatan.toLowerCase().includes(query) ||
+            k.lokasi.toLowerCase().includes(query) ||
+            (k.user_name || '').toLowerCase().includes(query)
+        );
+    }, [flattedData, searchQuery]);
 
     // Total results count from pagination
     const totalResults = infiniteData?.pages[0]?.total || 0;
@@ -284,19 +293,19 @@ export function KegiatanPage() {
         <>
             {/* Premium Filter Bar */}
             <section className="mb-6 animate-in fade-in slide-in-from-top-2 duration-500 relative z-30">
-                <div className="bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl border border-white/40 dark:border-white/10 rounded-3xl p-4 shadow-sm">
+                <div className="bg-card border border-border rounded-[20px] p-4 shadow-sm">
                     <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center gap-2">
                             <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
                                 <Filter className="w-4 h-4" />
                             </div>
-                            <span className="text-[10px] font-black text-primary uppercase tracking-widest">Filter Laporan</span>
+                            <span className="text-sm font-bold text-foreground">Filter Jurnal</span>
                         </div>
                         <div className="flex items-center gap-2">
                             {hasActiveFilter && (
                                 <button
                                     onClick={clearFilters}
-                                    className="text-[10px] font-bold text-destructive uppercase tracking-tight px-2 py-1 rounded-full bg-destructive/10 hover:bg-destructive/20 transition-colors"
+                                    className="min-h-11 px-3 text-xs font-bold text-destructive rounded-full bg-destructive/10 hover:bg-destructive/20 transition-colors"
                                 >
                                     Reset
                                 </button>
@@ -305,66 +314,89 @@ export function KegiatanPage() {
                                 <Button
                                     variant="secondary"
                                     size="sm"
-                                    className="h-8 px-3 gap-2 text-[11px] font-bold bg-primary text-white border-none shadow-md shadow-primary/20 hover:scale-105 active:scale-95"
+                                    className="min-h-11 px-4 gap-2 text-xs font-bold border border-border bg-card hover:bg-muted"
                                     onClick={() => setIsPrintModalOpen(true)}
                                     isDisabled={isLoading || !infiniteData || flattedData.length === 0}
                                 >
-                                    <Printer className="w-3.5 h-3.5" />
-                                    PDF
+                                    <Printer className="w-4 h-4" />
+                                    Ekspor PDF
                                 </Button>
                                 <Button
                                     variant="secondary"
                                     size="sm"
-                                    className="h-8 px-3 gap-2 text-[11px] font-bold bg-blue-600 text-white border-none shadow-md shadow-blue-500/20 hover:scale-105 active:scale-95"
+                                    className="min-h-11 px-4 gap-2 text-xs font-bold border border-border bg-card hover:bg-muted"
                                     onClick={handleDownloadDocx}
                                     isLoading={isDownloadingDocx}
                                     isDisabled={isLoading || !infiniteData || flattedData.length === 0 || isDownloadingDocx}
                                 >
-                                    <FileText className="w-3.5 h-3.5" />
-                                    DOCX
+                                    <FileText className="w-4 h-4" />
+                                    Ekspor DOCX
                                 </Button>
                             </div>
                         </div>
                     </div>
 
+                    <div className="mb-3 flex flex-col gap-2 sm:flex-row">
+                        <div className="relative flex-1">
+                            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+                            <input
+                                type="search"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                placeholder="Cari kegiatan, lokasi, petugas…"
+                                aria-label="Cari kegiatan, lokasi, atau petugas"
+                                className="w-full min-h-[46px] rounded-xl border border-border bg-card pl-10 pr-3.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none"
+                            />
+                        </div>
+                        <Button variant="primary" className="min-h-[46px] px-5 font-bold" onClick={handleAddClick}>
+                            <Plus className="w-4 h-4" />
+                            Tambah Kegiatan
+                        </Button>
+                    </div>
+                    <p className="mb-3 text-[13px] text-muted-foreground" role="status">
+                        Menampilkan <span className="font-bold text-foreground">{filteredData.length}</span> dari{' '}
+                        <span className="font-bold text-foreground">{totalResults}</span> kegiatan
+                        {searchQuery.trim() ? ' (pencarian pada data yang sudah termuat)' : ''}
+                    </p>
+
                     <div className="grid grid-cols-3 gap-2">
                         <div className="flex flex-col gap-1">
-                            <span className="text-[9px] font-bold text-muted-foreground uppercase ml-1">Hari</span>
+                            <span className="text-xs font-bold text-muted-foreground ml-1">Hari</span>
                             <Select
                                 options={filterOptions.days}
                                 value={filterDay}
                                 onChange={setFilterDay}
-                                className="bg-background/50 border-none shadow-inner"
+                                className="bg-card border border-border"
                             />
                         </div>
                         <div className="flex flex-col gap-1">
-                            <span className="text-[9px] font-bold text-muted-foreground uppercase ml-1">Bulan</span>
+                            <span className="text-xs font-bold text-muted-foreground ml-1">Bulan</span>
                             <Select
                                 options={filterOptions.months}
                                 value={filterMonth}
                                 onChange={setFilterMonth}
-                                className="bg-background/50 border-none shadow-inner"
+                                className="bg-card border border-border"
                             />
                         </div>
                         <div className="flex flex-col gap-1">
-                            <span className="text-[9px] font-bold text-muted-foreground uppercase ml-1">Tahun</span>
+                            <span className="text-xs font-bold text-muted-foreground ml-1">Tahun</span>
                             <Select
                                 options={filterOptions.years}
                                 value={filterYear}
                                 onChange={setFilterYear}
-                                className="bg-background/50 border-none shadow-inner"
+                                className="bg-card border border-border"
                             />
                         </div>
                     </div>
 
                     {isAdmin && (
                         <div className="mt-3 flex flex-col gap-1">
-                            <span className="text-[9px] font-bold text-muted-foreground uppercase ml-1">Petugas</span>
+                            <span className="text-xs font-bold text-muted-foreground ml-1">Petugas</span>
                             <Select
                                 options={filterOptions.users}
                                 value={filterUser}
                                 onChange={setFilterUser}
-                                className="bg-background/50 border-none shadow-inner"
+                                className="bg-card border border-border"
                                 showSearch
                             />
                         </div>
@@ -400,6 +432,12 @@ export function KegiatanPage() {
                     />
                 ))}
             </div>
+
+            {flattedData.length > 0 && filteredData.length === 0 && (
+                <p className="py-10 text-center text-sm text-muted-foreground">
+                    Tidak ada kegiatan yang cocok dengan pencarian pada data yang sudah termuat.
+                </p>
+            )}
 
             {/* Load More Sentinel */}
             <div ref={loadMoreRef} className="py-8 flex justify-center">

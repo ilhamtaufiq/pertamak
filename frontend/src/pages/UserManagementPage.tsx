@@ -159,7 +159,7 @@ const UserManagementPage: React.FC = () => {
     };
 
     const handleDeleteUser = (id: string) => {
-        if (window.confirm('Are you sure you want to delete this user?')) {
+        if (window.confirm('Hapus pengguna ini?')) {
             deleteUserMutation.mutate(id);
         }
     };
@@ -168,7 +168,7 @@ const UserManagementPage: React.FC = () => {
         return (
             <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
                 <Spinner size="lg" color="primary" />
-                <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest animate-pulse">Syncing user database...</p>
+                <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest animate-pulse">Memuat data pengguna…</p>
             </div>
         );
     }
@@ -180,24 +180,24 @@ const UserManagementPage: React.FC = () => {
                 <div>
                     <div className="flex items-center gap-2 mb-1">
                         <div className="w-8 h-1 bg-primary rounded-full" />
-                        <span className="text-[10px] font-black text-primary uppercase tracking-[0.2em]">Security & Access</span>
+                        <span className="text-[11px] font-bold text-primary-dark dark:text-primary uppercase tracking-[0.14em]">Keamanan dan Akses</span>
                     </div>
-                    <h2 className="text-2xl font-black text-foreground tracking-tight">User Management</h2>
-                    <p className="text-muted-foreground text-sm font-medium">Monitoring perizinan dan akses sistem untuk tim administrasi.</p>
+                    <h2 className="text-[26px] font-extrabold text-foreground tracking-tight">Pengguna</h2>
+                    <p className="text-muted-foreground text-sm font-medium">Kelola akun dan peran akses sistem.</p>
                 </div>
                 <Button
                     onClick={() => handleOpenModal()}
                     variant="primary"
-                    className="h-10 px-5 gap-2 text-[11px] font-bold shadow-lg shadow-primary/20 hover:scale-105 active:scale-95 transition-all"
+                    className="min-h-12 px-5 gap-2 text-sm font-bold shadow-md shadow-primary/20"
                 >
                     <Plus className="w-5 h-5" strokeWidth={3} />
-                    TAMBAH USER
+                    Tambah Pengguna
                 </Button>
             </div>
 
             {/* Glassmorphism Filters & Search */}
             <section className="animate-in fade-in slide-in-from-top-2 duration-500 delay-75">
-                <div className="bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl border border-white/40 dark:border-white/10 rounded-3xl p-4 shadow-sm">
+                <div className="bg-card border border-border rounded-[20px] p-4 shadow-sm">
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div className="md:col-span-2 relative">
                             <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none">
@@ -205,8 +205,8 @@ const UserManagementPage: React.FC = () => {
                             </div>
                             <input
                                 type="text"
-                                placeholder="Cari nama atau email..."
-                                className="w-full pl-11 pr-4 py-3 bg-background/50 border-none rounded-2xl focus:ring-2 focus:ring-primary/20 transition-all outline-none text-sm font-medium placeholder:text-muted-foreground/50 shadow-inner"
+                                placeholder="Cari pengguna…" aria-label="Cari pengguna"
+                                className="w-full min-h-[46px] pl-11 pr-4 py-3 bg-card border border-border rounded-xl focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-sm placeholder:text-muted-foreground"
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                             />
@@ -216,113 +216,109 @@ const UserManagementPage: React.FC = () => {
                                 value={roleFilter}
                                 onChange={(val) => setRoleFilter(val)}
                                 options={[
-                                    { value: 'all', label: 'SEMUA ROLE' },
-                                    { value: 'admin', label: 'ADMINISTRATOR' },
-                                    { value: 'karyawan', label: 'KARYAWAN' }
+                                    { value: 'all', label: 'Semua peran' },
+                                    { value: 'admin', label: 'Administrator' },
+                                    { value: 'karyawan', label: 'Karyawan' }
                                 ]}
-                                className="bg-background/50 border-none shadow-inner"
+                                className="bg-card border border-border"
                             />
                         </div>
                     </div>
                 </div>
             </section>
 
-            {/* User Grid (Bento Style) */}
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                {filteredUsers.length > 0 ? (
-                    filteredUsers.map((user, index) => {
-                        const userRole = user.roles?.[0]?.name || user.role;
-                        const isAdmin = userRole === 'admin';
-                        return (
-                            <div
-                                key={user.id}
-                                className="group bg-card border border-border/40 p-5 rounded-[2rem] shadow-sm hover:shadow-xl hover:shadow-primary/5 transition-all duration-300 active:scale-[0.98] animate-in fade-in slide-in-from-bottom-2"
-                                style={{ animationDelay: `${index * 50}ms` }}
-                            >
-                                <div className="flex items-start justify-between mb-4">
-                                    <div className="flex items-center gap-3">
-                                        <div className={`p-2.5 rounded-2xl ${isAdmin ? 'bg-amber-500/10 text-amber-500' : 'bg-primary/10 text-primary'} shadow-inner`}>
-                                            <Users className="w-5 h-5" />
-                                        </div>
-                                        <div className="flex flex-col">
-                                            <span className="text-sm font-black text-foreground tracking-tight group-hover:text-primary transition-colors leading-none mb-1">
-                                                {user.name}
+            {/* Tabel desktop */}
+            <div className="hidden md:block overflow-hidden rounded-[20px] border border-border bg-card shadow-sm">
+                <div className="overflow-x-auto">
+                    <table className="w-full text-left text-sm">
+                        <thead>
+                            <tr className="border-b border-border text-xs uppercase tracking-wide text-muted-foreground">
+                                <th className="px-4 py-3 font-bold">Pengguna</th>
+                                <th className="px-4 py-3 font-bold">Email</th>
+                                <th className="px-4 py-3 font-bold">Peran</th>
+                                <th className="px-4 py-3 font-bold">Profil Karyawan</th>
+                                <th className="px-4 py-3 font-bold text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {filteredUsers.map((user) => {
+                                const userRole = user.roles?.[0]?.name || user.role;
+                                const isAdminUser = userRole === 'admin';
+                                return (
+                                    <tr key={user.id} className="border-b border-border/60 last:border-0 hover:bg-muted/40">
+                                        <td className="px-4 py-3">
+                                            <div className="flex items-center gap-3">
+                                                <Avatar src={user.karyawan?.foto?.thumb} alt={user.name} size="sm" fallback={<Users className="w-4 h-4 text-muted-foreground" />} />
+                                                <span className="font-bold text-foreground break-words">{user.name}</span>
+                                            </div>
+                                        </td>
+                                        <td className="px-4 py-3 text-muted-foreground break-all">{user.email}</td>
+                                        <td className="px-4 py-3">
+                                            <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${isAdminUser ? 'bg-sky-100 text-sky-800 dark:bg-primary/15 dark:text-primary' : 'bg-muted text-muted-foreground'}`}>
+                                                {isAdminUser ? 'Administrator' : 'Karyawan'}
                                             </span>
-                                            <div className="flex items-center gap-1.5 opacity-60">
-                                                <Mail className="w-3 h-3 text-muted-foreground" />
-                                                <span className="text-[10px] font-bold text-muted-foreground truncate max-w-[140px]">{user.email}</span>
+                                        </td>
+                                        <td className="px-4 py-3 text-muted-foreground">{user.karyawan ? user.karyawan.nama : 'Belum terhubung'}</td>
+                                        <td className="px-4 py-3">
+                                            <div className="flex justify-end gap-1">
+                                                <button type="button" aria-label={`Edit ${user.name}`} onClick={() => handleOpenModal(user)} className="flex min-h-11 min-w-11 items-center justify-center rounded-full text-muted-foreground hover:bg-sky-50 hover:text-primary-dark dark:hover:bg-primary/15">
+                                                    <Edit2 className="w-4 h-4" />
+                                                </button>
+                                                <button type="button" aria-label={`Hapus ${user.name}`} onClick={() => handleDeleteUser(user.id)} className="flex min-h-11 min-w-11 items-center justify-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive">
+                                                    <Trash2 className="w-4 h-4" />
+                                                </button>
                                             </div>
-                                        </div>
-                                    </div>
+                                        </td>
+                                    </tr>
+                                );
+                            })}
+                            {filteredUsers.length === 0 && (
+                                <tr><td colSpan={5} className="px-4 py-10 text-center text-muted-foreground">Tidak ada pengguna yang cocok dengan pencarian.</td></tr>
+                            )}
+                        </tbody>
+                    </table>
+                </div>
+                <p className="border-t border-border px-4 py-3 text-[13px] text-muted-foreground">
+                    Menampilkan {filteredUsers.length} dari {users.length} akun
+                    {' · '}{users.filter((u) => (u.roles?.[0]?.name || u.role) === 'admin').length} administrator
+                </p>
+            </div>
 
-                                    <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                        <button
-                                            onClick={() => handleOpenModal(user)}
-                                            className="p-2 rounded-xl bg-muted/50 text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
-                                        >
-                                            <Plus className="w-3.5 h-3.5 rotate-45" /> {/* Using Plus rotated as a subtle edit icon alternative or keeping standard icons if allowed */}
-                                            <Edit2 className="w-3.5 h-3.5 hidden" />
-                                            <span className="sr-only">Edit</span>
-                                        </button>
-                                        <button
-                                            onClick={() => handleDeleteUser(user.id)}
-                                            className="p-2 rounded-xl bg-muted/50 text-muted-foreground hover:text-danger hover:bg-danger/10 transition-colors"
-                                        >
-                                            <Trash2 className="w-3.5 h-3.5" />
-                                        </button>
-                                    </div>
+            {/* Kartu mobile */}
+            <div className="grid grid-cols-1 gap-3 md:hidden">
+                {filteredUsers.map((user) => {
+                    const userRole = user.roles?.[0]?.name || user.role;
+                    const isAdminUser = userRole === 'admin';
+                    return (
+                        <div key={user.id} className="rounded-[18px] border border-border bg-card p-4 shadow-sm">
+                            <div className="flex items-start gap-3">
+                                <Avatar src={user.karyawan?.foto?.thumb} alt={user.name} size="md" fallback={<Users className="w-5 h-5 text-muted-foreground" />} />
+                                <div className="min-w-0 flex-1">
+                                    <h3 className="font-bold text-foreground leading-snug break-words">{user.name}</h3>
+                                    <p className="flex items-center gap-1.5 text-xs text-muted-foreground mt-1 break-all">
+                                        <Mail className="w-3.5 h-3.5 shrink-0" />{user.email}
+                                    </p>
+                                    <span className={`mt-2 inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${isAdminUser ? 'bg-sky-100 text-sky-800' : 'bg-muted text-muted-foreground'}`}>
+                                        {isAdminUser ? 'Administrator' : 'Karyawan'}
+                                    </span>
+                                    <p className="text-xs text-muted-foreground mt-2">
+                                        Profil karyawan: {user.karyawan ? user.karyawan.nama : 'belum terhubung'}
+                                    </p>
                                 </div>
-
-                                <div className="space-y-3">
-                                    <div className="flex items-center justify-between">
-                                        <span className="text-[9px] font-black text-muted-foreground uppercase opacity-60 tracking-tighter">System Access</span>
-                                        <span className={`text-[10px] font-black px-2.5 py-1 rounded-lg uppercase tracking-wider ${isAdmin
-                                            ? 'bg-amber-500/10 text-amber-600 border border-amber-500/20'
-                                            : 'bg-primary/10 text-primary border border-primary/20'
-                                            }`}>
-                                            {isAdmin ? 'Administrator' : 'Personnel'}
-                                        </span>
-                                    </div>
-
-                                    <div className="pt-3 border-t border-border/40">
-                                        <div className="flex items-center gap-3">
-                                            <Avatar
-                                                src={user.karyawan?.foto?.thumb}
-                                                alt={user.name}
-                                                size="sm"
-                                                className="ring-2 ring-background shadow-sm"
-                                                fallback={<CheckCircle2 className="w-4 h-4 text-muted-foreground/20" />}
-                                            />
-                                            <div className="flex flex-col min-w-0">
-                                                <span className="text-[9px] font-black text-muted-foreground uppercase opacity-60 tracking-tighter leading-none mb-1">Linked Profile</span>
-                                                {user.karyawan ? (
-                                                    <span className="text-[11px] font-bold text-foreground truncate">{user.karyawan.nama}</span>
-                                                ) : (
-                                                    <span className="text-[11px] font-bold text-muted-foreground/40 italic">Not Linked</span>
-                                                )}
-                                            </div>
-                                        </div>
-                                    </div>
+                                <div className="flex flex-col gap-1">
+                                    <button type="button" aria-label={`Edit ${user.name}`} onClick={() => handleOpenModal(user)} className="flex min-h-11 min-w-11 items-center justify-center rounded-full text-muted-foreground hover:bg-sky-50 hover:text-primary-dark">
+                                        <Edit2 className="w-4 h-4" />
+                                    </button>
+                                    <button type="button" aria-label={`Hapus ${user.name}`} onClick={() => handleDeleteUser(user.id)} className="flex min-h-11 min-w-11 items-center justify-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive">
+                                        <Trash2 className="w-4 h-4" />
+                                    </button>
                                 </div>
                             </div>
-                        );
-                    })
-                ) : (
-                    <div className="col-span-full flex flex-col items-center justify-center py-20 bg-card/50 border-2 border-dashed border-border/40 rounded-[3rem]">
-                        <div className="p-5 rounded-full bg-muted/50 mb-4">
-                            <UserPlus className="w-10 h-10 text-muted-foreground/20" />
                         </div>
-                        <h4 className="text-sm font-black text-foreground uppercase tracking-widest">No matching users</h4>
-                        <p className="text-xs text-muted-foreground mt-1">Coba sesuaikan filter pencarian Anda.</p>
-                        {(searchTerm || roleFilter !== 'all') && (
-                            <button
-                                onClick={() => { setSearchTerm(''); setRoleFilter('all'); }}
-                                className="mt-4 text-[10px] font-bold text-primary uppercase underline underline-offset-4"
-                            >
-                                Clear All Filters
-                            </button>
-                        )}
-                    </div>
+                    );
+                })}
+                {filteredUsers.length === 0 && (
+                    <p className="py-10 text-center text-sm text-muted-foreground">Tidak ada pengguna yang cocok dengan pencarian.</p>
                 )}
             </div>
 
@@ -334,8 +330,8 @@ const UserManagementPage: React.FC = () => {
                             {editingUser ? <Edit2 className="w-5 h-5" /> : <UserPlus className="w-5 h-5" />}
                         </div>
                         <div>
-                            <h2 className="text-xl font-black text-foreground tracking-tight">{editingUser ? 'Edit User Credentials' : 'Create System Account'}</h2>
-                            <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-tight">Access Control & Security Roles</p>
+                            <h2 className="text-xl font-black text-foreground tracking-tight">{editingUser ? 'Edit Pengguna' : 'Tambah Pengguna'}</h2>
+                            <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-tight">Kontrol akses dan peran keamanan</p>
                         </div>
                     </div>
                 </ModalHeader>
@@ -343,17 +339,17 @@ const UserManagementPage: React.FC = () => {
                     <ModalBody className="space-y-6">
                         <div className="space-y-4">
                             <Input
-                                label="Full Name"
-                                placeholder="John Doe"
+                                label="Nama lengkap"
+                                placeholder="Nama pengguna"
                                 required
                                 className="bg-background/50"
                                 value={formData.name}
                                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                             />
                             <Input
-                                label="Email Address"
+                                label="Email"
                                 type="email"
-                                placeholder="john@pertamak.com"
+                                placeholder="nama@pertamak.cianjur.space"
                                 required
                                 className="bg-background/50"
                                 value={formData.email}
@@ -362,7 +358,7 @@ const UserManagementPage: React.FC = () => {
 
                             <div className="relative">
                                 <Input
-                                    label={editingUser ? "New Password (Optional)" : "Temporary Password"}
+                                    label={editingUser ? "Kata sandi baru (opsional)" : "Kata sandi awal"}
                                     type="password"
                                     placeholder="••••••••"
                                     required={!editingUser}
@@ -378,7 +374,7 @@ const UserManagementPage: React.FC = () => {
                             </div>
 
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest ml-1">Access Role</label>
+                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest ml-1">Peran akses</label>
                                 <div className="grid grid-cols-2 gap-3">
                                     <button
                                         type="button"
@@ -387,7 +383,7 @@ const UserManagementPage: React.FC = () => {
                                     >
                                         <CheckCircle2 className={`w-5 h-5 mb-2 ${formData.role === 'karyawan' ? 'text-primary' : 'text-muted-foreground/30'}`} />
                                         <span className="font-black text-xs text-foreground uppercase tracking-tight">Karyawan</span>
-                                        <span className="text-[9px] font-bold text-muted-foreground uppercase opacity-50 tracking-tighter">Regular Access</span>
+                                        <span className="text-[9px] font-bold text-muted-foreground uppercase opacity-50 tracking-tighter">Akses reguler</span>
                                     </button>
                                     <button
                                         type="button"
@@ -396,7 +392,7 @@ const UserManagementPage: React.FC = () => {
                                     >
                                         <AlertCircle className={`w-5 h-5 mb-2 ${formData.role === 'admin' ? 'text-amber-500' : 'text-muted-foreground/30'}`} />
                                         <span className="font-black text-xs text-foreground uppercase tracking-tight">Administrator</span>
-                                        <span className="text-[9px] font-bold text-muted-foreground uppercase opacity-50 tracking-tighter">Full System Access</span>
+                                        <span className="text-[9px] font-bold text-muted-foreground uppercase opacity-50 tracking-tighter">Akses penuh sistem</span>
                                     </button>
                                 </div>
                             </div>
@@ -404,17 +400,17 @@ const UserManagementPage: React.FC = () => {
                             <div className="pt-5 border-t border-border/40">
                                 <div className="space-y-2">
                                     <div className="flex items-center justify-between mb-1">
-                                        <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest ml-1">Link to Employee Profile</label>
-                                        <span className="text-[9px] bg-muted text-muted-foreground font-black px-2 py-0.5 rounded-lg">OPTIONAL</span>
+                                        <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest ml-1">Hubungkan ke profil karyawan</label>
+                                        <span className="text-[9px] bg-muted text-muted-foreground font-black px-2 py-0.5 rounded-lg">OPSIONAL</span>
                                     </div>
                                     <Select
                                         value={formData.karyawan_id}
                                         onChange={(val) => setFormData({ ...formData, karyawan_id: val })}
                                         options={[
-                                            { value: '', label: '- UNLINKED -' },
+                                            { value: '', label: '- Belum terhubung -' },
                                             ...karyawans.map((k) => ({ value: String(k.id), label: `${k.nama.toUpperCase()} (${k.jabatan.toUpperCase()})` }))
                                         ]}
-                                        className="bg-background/50 border-none shadow-inner"
+                                        className="bg-card border border-border"
                                     />
                                 </div>
                             </div>
@@ -422,7 +418,7 @@ const UserManagementPage: React.FC = () => {
                     </ModalBody>
                     <ModalFooter className="bg-muted/30">
                         <Button variant="ghost" onClick={handleCloseModal} type="button" className="text-xs font-bold uppercase tracking-widest">
-                            Cancel
+                            Batal
                         </Button>
                         <Button
                             type="submit"
@@ -430,7 +426,7 @@ const UserManagementPage: React.FC = () => {
                             className="px-8 h-11 text-xs font-black uppercase tracking-[0.15em] shadow-lg shadow-primary/20"
                             isLoading={createUserMutation.isPending || updateUserMutation.isPending}
                         >
-                            {editingUser ? 'Save Changes' : 'Initialize Account'}
+                            {editingUser ? 'Simpan Perubahan' : 'Buat Akun'}
                         </Button>
                     </ModalFooter>
                 </form>
