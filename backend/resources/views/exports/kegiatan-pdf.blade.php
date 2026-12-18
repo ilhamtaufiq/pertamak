@@ -32,9 +32,9 @@
         <thead>
             <tr>
                 <th style="width: 5%">No</th>
-                <th style="width: 17%">Hari/Tanggal</th>
+                <th style="width: 19%">Hari/Tanggal &amp; Waktu</th>
                 <th style="width: 17%">Lokasi</th>
-                <th style="width: 35%">Uraian Kegiatan</th>
+                <th style="width: 33%">Uraian Kegiatan</th>
                 <th style="width: 26%">Dokumentasi</th>
             </tr>
         </thead>

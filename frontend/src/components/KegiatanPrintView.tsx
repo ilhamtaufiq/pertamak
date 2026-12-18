@@ -1,6 +1,7 @@
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
 import type { Kegiatan } from '../types/kegiatan';
+import { formatTanggalJamKegiatan } from '../lib/tanggal';
 
 interface KegiatanPrintViewProps {
     data: Kegiatan[];
@@ -33,7 +34,7 @@ export function KegiatanPrintView({ data, month, year, userInfo }: KegiatanPrint
                 .header { text-align: center; margin-bottom: 25px; }
                 .header h1 { font-size: 16px; font-weight: bold; margin: 0; padding: 0; text-transform: uppercase; line-height: 1.4; }
                 .no-col { width: 35px; text-align: center; }
-                .date-col { width: 100px; text-align: center; }
+                .date-col { width: 115px; text-align: center; }
                 .location-col { width: 130px; }
                 .content-col { width: auto; }
                 .image-col { width: 180px; }
@@ -53,7 +54,7 @@ export function KegiatanPrintView({ data, month, year, userInfo }: KegiatanPrint
                 <thead>
                     <tr>
                         <th className="no-col">NO</th>
-                        <th className="date-col">HARI/TANGGAL</th>
+                        <th className="date-col">HARI/TANGGAL & WAKTU</th>
                         <th className="location-col">LOKASI</th>
                         <th className="content-col">URAIAN KEGIATAN</th>
                         <th className="image-col">DOKUMENTASI</th>
@@ -65,7 +66,7 @@ export function KegiatanPrintView({ data, month, year, userInfo }: KegiatanPrint
                             <td className="no-col">{index + 1}</td>
                             <td className="date-col text-center">
                                 {k.hari},<br />
-                                {format(new Date(k.tanggal), 'dd MMMM yyyy', { locale: id })}
+                                {formatTanggalJamKegiatan(k.tanggal, k.created_at)}
                             </td>
                             <td className="location-col">
                                 <ul className="list-disc ml-4">

@@ -1,6 +1,7 @@
 import { format, parseISO } from 'date-fns';
 import { id } from 'date-fns/locale';
 import type { Kegiatan } from '../types/kegiatan';
+import { formatTanggalJamKegiatan } from '../lib/tanggal';
 
 interface KegiatanGroupedPrintViewProps {
     data: Kegiatan[];
@@ -44,7 +45,7 @@ export function KegiatanGroupedPrintView({ data, month, year }: KegiatanGroupedP
                 .header { text-align: center; margin-bottom: 30px; }
                 .header h1 { font-size: 18px; font-weight: bold; margin: 0; padding: 0; text-transform: uppercase; line-height: 1.5; }
                 .no-col { width: 35px; text-align: center; }
-                .date-col { width: 100px; text-align: center; }
+                .date-col { width: 115px; text-align: center; }
                 .petugas-col { width: 120px; }
                 .location-col { width: 130px; }
                 .content-col { width: auto; }
@@ -79,7 +80,7 @@ export function KegiatanGroupedPrintView({ data, month, year }: KegiatanGroupedP
                                 <thead>
                                     <tr>
                                         <th className="no-col">NO</th>
-                                        <th className="date-col">HARI/TANGGAL</th>
+                                        <th className="date-col">HARI/TANGGAL & WAKTU</th>
                                         <th className="petugas-col">PETUGAS</th>
                                         <th className="location-col">LOKASI</th>
                                         <th className="content-col">URAIAN KEGIATAN</th>
@@ -92,7 +93,7 @@ export function KegiatanGroupedPrintView({ data, month, year }: KegiatanGroupedP
                                             <td className="no-col">{index + 1}</td>
                                             <td className="date-col text-center">
                                                 {k.hari},<br />
-                                                {format(new Date(k.tanggal), 'dd MMMM yyyy', { locale: id })}
+                                                {formatTanggalJamKegiatan(k.tanggal, k.created_at)}
                                             </td>
                                             <td className="petugas-col font-medium">
                                                 {k.user?.karyawan?.nama || k.user?.name || 'Unknown'}

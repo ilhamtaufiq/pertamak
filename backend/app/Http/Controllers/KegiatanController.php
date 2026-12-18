@@ -86,9 +86,9 @@ class KegiatanController extends Controller
         // Header
         $table->addRow();
         $table->addCell(500, ['bgColor' => 'EEEEEE'])->addText('No', ['bold' => true], ['alignment' => Jc::CENTER]);
-        $table->addCell(1800, ['bgColor' => 'EEEEEE'])->addText('Hari/Tanggal', ['bold' => true], ['alignment' => Jc::CENTER]);
+        $table->addCell(2000, ['bgColor' => 'EEEEEE'])->addText('Hari/Tanggal & Waktu', ['bold' => true], ['alignment' => Jc::CENTER]);
         $table->addCell(1800, ['bgColor' => 'EEEEEE'])->addText('Lokasi', ['bold' => true], ['alignment' => Jc::CENTER]);
-        $table->addCell(3500, ['bgColor' => 'EEEEEE'])->addText('Uraian Kegiatan', ['bold' => true], ['alignment' => Jc::CENTER]);
+        $table->addCell(3300, ['bgColor' => 'EEEEEE'])->addText('Uraian Kegiatan', ['bold' => true], ['alignment' => Jc::CENTER]);
         $table->addCell(2700, ['bgColor' => 'EEEEEE'])->addText('Dokumentasi', ['bold' => true], ['alignment' => Jc::CENTER]);
 
         // Same per-export photo cap as the PDF, so memory stays bounded for large periods
@@ -99,9 +99,9 @@ class KegiatanController extends Controller
         foreach ($kegiatans as $index => $kegiatan) {
             $table->addRow();
             $table->addCell(500)->addText($index + 1, null, ['alignment' => Jc::CENTER]);
-            $table->addCell(1800)->addText($kegiatan->hari . ', ' . $kegiatan->tanggal->format('d-m-Y'));
+            $table->addCell(2000)->addText($this->exportTanggal($kegiatan));
             $table->addCell(1800)->addText($kegiatan->lokasi);
-            $table->addCell(3500)->addText($kegiatan->uraian_kegiatan);
+            $table->addCell(3300)->addText($kegiatan->uraian_kegiatan);
             
             $docCell = $table->addCell(2700);
             foreach ($kegiatan->media as $media) {
@@ -188,7 +188,7 @@ class KegiatanController extends Controller
             }
 
             return [
-                'tanggal' => $kegiatan->hari . ', ' . $kegiatan->tanggal->format('d-m-Y'),
+                'tanggal' => $this->exportTanggal($kegiatan),
                 'lokasi' => $kegiatan->lokasi,
                 'uraian' => $kegiatan->uraian_kegiatan,
                 'images' => $images,
@@ -245,6 +245,24 @@ class KegiatanController extends Controller
         }
 
         return $query;
+    }
+
+    /**
+     * Export date with recording time, e.g. "Kamis, 18 Desember 2026, 09.41 WIB".
+     * The date comes from `tanggal`; the hour/minute from `created_at`, which is
+     * stored in the app timezone (UTC) and converted once to Asia/Jakarta.
+     * Without a valid `created_at` only the date is shown, no time is invented.
+     */
+    private function exportTanggal(Kegiatan $kegiatan): string
+    {
+        $tanggal = $kegiatan->hari . ', ' . $kegiatan->tanggal->copy()->locale('id')->translatedFormat('j F Y');
+
+        if ($kegiatan->created_at) {
+            $jam = $kegiatan->created_at->copy()->setTimezone('Asia/Jakarta')->format('H.i');
+            $tanggal .= ", {$jam} WIB";
+        }
+
+        return $tanggal;
     }
 
     /**

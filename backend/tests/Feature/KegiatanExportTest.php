@@ -78,6 +78,58 @@ class KegiatanExportTest extends TestCase
         $this->get('/api/kegiatans/export/pdf?month=3&year=2026')->assertOk();
     }
 
+    public function test_pdf_export_date_includes_recording_time_in_wib(): void
+    {
+        // created_at is stored in UTC (app timezone): 02.41 UTC is 09.41 WIB.
+        Kegiatan::where('uraian_kegiatan', 'Survey Budi Maret')
+            ->update(['created_at' => '2026-03-02 02:41:00']);
+        // Without created_at the export shows the date only, no invented time.
+        $tanpaJam = $this->kegiatan($this->karyawan, '2026-03-03', 'Survey Budi tanpa jam');
+        Kegiatan::whereKey($tanpaJam->id)->update(['created_at' => null]);
+
+        Sanctum::actingAs($this->karyawan);
+
+        \Barryvdh\DomPDF\Facade\Pdf::shouldReceive('loadView')
+            ->once()
+            ->withArgs(function ($view, $data) {
+                $tanggal = collect($data['rows'])->pluck('tanggal')->all();
+
+                return $view === 'exports.kegiatan-pdf'
+                    && $tanggal === [
+                        'Senin, 2 Maret 2026, 09.41 WIB',
+                        'Senin, 3 Maret 2026',
+                    ];
+            })
+            ->andReturnSelf();
+        \Barryvdh\DomPDF\Facade\Pdf::shouldReceive('setPaper')->andReturnSelf();
+        \Barryvdh\DomPDF\Facade\Pdf::shouldReceive('download')->andReturn(response('ok'));
+
+        $this->get('/api/kegiatans/export/pdf?month=3&year=2026')->assertOk();
+    }
+
+    public function test_docx_export_date_includes_recording_time_in_wib(): void
+    {
+        if (!class_exists(\ZipArchive::class)) {
+            $this->markTestSkipped('ZipArchive tidak tersedia');
+        }
+
+        Kegiatan::where('uraian_kegiatan', 'Survey Budi Maret')
+            ->update(['created_at' => '2026-03-02 02:41:00']);
+
+        Sanctum::actingAs($this->karyawan);
+
+        $response = $this->get('/api/kegiatans/export/docx?month=3&year=2026');
+        $response->assertOk();
+
+        $zip = new \ZipArchive();
+        $zip->open($response->baseResponse->getFile()->getRealPath());
+        $documentXml = $zip->getFromName('word/document.xml');
+        $zip->close();
+
+        $this->assertStringContainsString('Hari/Tanggal &amp; Waktu', $documentXml);
+        $this->assertStringContainsString('Senin, 2 Maret 2026, 09.41 WIB', $documentXml);
+    }
+
     public function test_docx_export_works_for_karyawan(): void
     {
         Sanctum::actingAs($this->karyawan);
