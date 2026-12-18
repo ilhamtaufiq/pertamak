@@ -33,6 +33,23 @@ DB_PASSWORD=your_secure_password
 MYSQL_ROOT_PASSWORD=your_root_password
 ```
 
+`DB_PASSWORD` dan `MYSQL_ROOT_PASSWORD` wajib diisi; `docker-compose.yaml`
+tidak lagi menyediakan nilai default dan akan gagal dengan pesan jelas bila
+kosong.
+
+Akun awal dari seeder bersifat opsional dan hanya perlu saat instalasi
+pertama dengan `RUN_SEEDERS=true`. Tanpa env kata sandi di bawah, seeder
+hanya membuat role dan tidak membuat akun. Akun yang sudah ada tidak pernah
+diubah kata sandinya oleh seeder, jadi mengosongkan atau mengganti env ini
+setelah akun terbentuk tidak mengubah kata sandi yang berlaku.
+
+```env
+PERTAMAK_SEED_ADMIN_EMAIL=admin@pertamak.com
+PERTAMAK_SEED_ADMIN_PASSWORD=
+PERTAMAK_SEED_KARYAWAN_EMAIL=karyawan@pertamak.com
+PERTAMAK_SEED_KARYAWAN_PASSWORD=
+```
+
 ### 3. Network & Domain
 - Set domain: `pertamak.cianjur.space`
 - Exposed port: **80**

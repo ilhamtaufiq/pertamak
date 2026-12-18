@@ -86,6 +86,14 @@ class JadwalPiketController extends Controller
      */
     public function show(JadwalPiket $jadwalPiket): JsonResponse
     {
+        $user = auth()->user();
+
+        // Non-admin hanya boleh melihat jadwal karyawan miliknya sendiri,
+        // sama seperti cakupan pada index.
+        if (!$user->hasRole('admin') && $jadwalPiket->karyawan_id !== $user->karyawan?->id) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
         return response()->json([
             'data' => $jadwalPiket->load('karyawan'),
         ]);
