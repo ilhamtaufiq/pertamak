@@ -584,6 +584,7 @@ function KegiatanFormModal({ isOpen, onClose, kegiatan }: KegiatanFormModalProps
     });
     const [files, setFiles] = useState<File[]>([]);
     const [deleteIds, setDeleteIds] = useState<number[]>([]);
+    const [fotoError, setFotoError] = useState<string | undefined>(undefined);
 
     // Geolocation hook
     const { isLoading: isGeoLoading, error: geoError, coordinates, address, getLocation, formatLocationWithCoords } = useGeolocation();
@@ -612,8 +613,12 @@ function KegiatanFormModal({ isOpen, onClose, kegiatan }: KegiatanFormModalProps
             });
             setFiles([]);
             setDeleteIds([]);
+            setFotoError(undefined);
         }
     }, [isOpen, kegiatan]);
+
+    const existingRemaining = (kegiatan?.dokumentasi ?? []).filter(img => !deleteIds.includes(img.id)).length;
+    const totalFoto = files.length + existingRemaining;
 
     const createMutation = useMutation({
         mutationFn: (data: FormData) => api.post<ApiResponse<Kegiatan>>('/kegiatans', data),
@@ -634,6 +639,10 @@ function KegiatanFormModal({ isOpen, onClose, kegiatan }: KegiatanFormModalProps
     const mutation = isEditing ? updateMutation : createMutation;
 
     const handleSubmit = () => {
+        if (totalFoto < 1) {
+            setFotoError('Foto dokumentasi wajib diisi, tambahkan minimal 1 foto.');
+            return;
+        }
         const data = new FormData();
         data.append('tanggal', formData.tanggal);
         data.append('lokasi', formData.lokasi);
@@ -719,6 +728,7 @@ function KegiatanFormModal({ isOpen, onClose, kegiatan }: KegiatanFormModalProps
                     existingImages={isEditing && kegiatan?.dokumentasi ? kegiatan.dokumentasi : []}
                     onDeleteExisting={toggleDeleteExisting}
                     deletedIds={deleteIds}
+                    error={totalFoto < 1 ? fotoError : undefined}
                 />
 
                 {mutation.error && (

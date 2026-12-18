@@ -14,6 +14,7 @@ interface ImageUploaderProps {
     existingImages?: Array<{ id: number; thumb: string; name: string }>;
     onDeleteExisting?: (id: number) => void;
     deletedIds?: number[];
+    error?: string;
 }
 
 function createUppy(maxFiles: number) {
@@ -33,6 +34,7 @@ export function ImageUploader({
     existingImages = [],
     onDeleteExisting,
     deletedIds = [],
+    error,
 }: ImageUploaderProps) {
     const [uppy] = useState(() => createUppy(maxFiles));
 
@@ -61,7 +63,7 @@ export function ImageUploader({
 
     return (
         <UppyContextProvider uppy={uppy}>
-            <div className="space-y-4">
+            <div className={`space-y-4 ${error ? 'rounded-xl border-2 border-danger p-3' : ''}`} aria-invalid={!!error}>
                 {/* Existing Images */}
                 {existingImages.length > 0 && (
                     <div>
@@ -99,12 +101,13 @@ export function ImageUploader({
                 {/* Uppy Dropzone + Files Grid (new v5 API) */}
                 <div>
                     <label className="block text-sm font-medium mb-2">
-                        {existingImages.length > 0 ? 'Tambah Foto Baru' : 'Upload Foto'}
+                        {existingImages.length > 0 ? 'Tambah Foto Baru' : 'Upload Foto'} <span className="text-danger">*</span>
                     </label>
                     <Dropzone />
                     <p className="text-xs text-muted-foreground mt-1 mb-2">
-                        Drop file atau klik untuk pilih (Maks. {maxFiles} foto, @10MB)
+                        Drop file atau klik untuk pilih (Maks. {maxFiles} foto, @10MB). Foto dokumentasi wajib, minimal 1 foto.
                     </p>
+                    {error && <p className="text-sm text-danger mb-2" role="alert">{error}</p>}
                     <FilesGrid columns={3} />
                 </div>
             </div>

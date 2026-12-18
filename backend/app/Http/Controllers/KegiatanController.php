@@ -12,6 +12,7 @@ use Carbon\Carbon;
 use App\Models\Folder;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use PhpOffice\PhpWord\PhpWord;
 use PhpOffice\PhpWord\IOFactory;
 use PhpOffice\PhpWord\SimpleType\Jc;
@@ -326,8 +327,11 @@ class KegiatanController extends Controller
             'latitude' => 'nullable|numeric|between:-90,90',
             'longitude' => 'nullable|numeric|between:-180,180',
             'uraian_kegiatan' => 'required|string',
-            'dokumentasi' => 'nullable|array',
+            'dokumentasi' => 'required|array|min:1',
             'dokumentasi.*' => 'image|mimes:jpeg,png,jpg,gif|max:51200',
+        ], [
+            'dokumentasi.required' => 'Foto dokumentasi wajib diisi, tambahkan minimal 1 foto.',
+            'dokumentasi.min' => 'Foto dokumentasi wajib diisi, tambahkan minimal 1 foto.',
         ]);
 
         // Auto-generate hari from tanggal
@@ -400,6 +404,23 @@ class KegiatanController extends Controller
             'delete_dokumentasi' => 'nullable|array',
             'delete_dokumentasi.*' => 'integer',
         ]);
+
+        // Foto dokumentasi wajib: foto existing yang tidak dihapus dan foto
+        // baru yang diupload dihitung bersama, hasil akhir minimal 1 foto.
+        $existingIds = $kegiatan->media()
+            ->where('collection_name', 'dokumentasi')
+            ->pluck('id');
+        $deleteIds = collect($request->input('delete_dokumentasi', []))
+            ->map(fn ($id) => (int) $id);
+        $remaining = $existingIds->diff($deleteIds)->count();
+        $uploaded = $request->hasFile('dokumentasi')
+            ? count($request->file('dokumentasi'))
+            : 0;
+        if ($remaining + $uploaded < 1) {
+            throw ValidationException::withMessages([
+                'dokumentasi' => 'Foto dokumentasi wajib diisi, tambahkan minimal 1 foto.',
+            ]);
+        }
 
         // Update hari if tanggal changed
         if (isset($validated['tanggal'])) {
