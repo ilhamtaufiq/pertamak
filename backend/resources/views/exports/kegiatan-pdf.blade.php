@@ -16,7 +16,7 @@
         .center { text-align: center; }
         .uraian { white-space: pre-line; }
         .foto-cell { text-align: center; }
-        .foto { width: 120px; height: 120px; margin: 3px; }
+        .foto { width: 105px; height: 105px; margin: 3px; }
         .empty { text-align: center; color: #333; padding: 16px; }
     </style>
 </head>
@@ -32,11 +32,12 @@
     <table>
         <thead>
             <tr>
-                <th style="width: 5%">No</th>
-                <th style="width: 19%">Hari/Tanggal &amp; Waktu</th>
-                <th style="width: 17%">Lokasi</th>
-                <th style="width: 33%">Uraian Kegiatan</th>
-                <th style="width: 26%">Dokumentasi</th>
+                <th style="width: 4%">No</th>
+                <th style="width: 17%">Hari/Tanggal &amp; Waktu</th>
+                <th style="width: 16%">Mulai - Selesai</th>
+                <th style="width: 14%">Lokasi</th>
+                <th style="width: 27%">Uraian Kegiatan</th>
+                <th style="width: 22%">Dokumentasi</th>
             </tr>
         </thead>
         <tbody>
@@ -44,6 +45,7 @@
                 <tr>
                     <td class="center">{{ $index + 1 }}</td>
                     <td>{{ $row['tanggal'] }}</td>
+                    <td class="center">{{ $row['rentang_waktu'] }}</td>
                     <td>{{ $row['lokasi'] }}</td>
                     <td class="uraian">{{ $row['uraian'] }}</td>
                     <td class="foto-cell">
@@ -54,7 +56,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="5" class="empty">Tidak ada kegiatan pada periode ini.</td>
+                    <td colspan="6" class="empty">Tidak ada kegiatan pada periode ini.</td>
                 </tr>
             @endforelse
         </tbody>

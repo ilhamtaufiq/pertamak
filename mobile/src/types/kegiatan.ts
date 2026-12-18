@@ -5,6 +5,8 @@ export interface Kegiatan {
   hari: string;
   lokasi: string;
   uraian_kegiatan: string;
+  waktu_mulai?: string | null;
+  waktu_selesai?: string | null;
   latitude?: number;
   longitude?: number;
   created_at: string;

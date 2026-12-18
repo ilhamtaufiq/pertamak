@@ -30,12 +30,16 @@ class Kegiatan extends Model implements HasMedia
         'latitude',
         'longitude',
         'uraian_kegiatan',
+        'waktu_mulai',
+        'waktu_selesai',
     ];
 
     protected $casts = [
         'tanggal' => 'date',
         'latitude' => 'float',
         'longitude' => 'float',
+        'waktu_mulai' => 'datetime',
+        'waktu_selesai' => 'datetime',
     ];
 
     protected $appends = ['dokumentasi', 'user_name'];

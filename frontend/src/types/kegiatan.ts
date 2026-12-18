@@ -26,6 +26,8 @@ export interface Kegiatan {
     latitude: number | null;
     longitude: number | null;
     uraian_kegiatan: string;
+    waktu_mulai: string | null;
+    waktu_selesai: string | null;
     dokumentasi: Dokumentasi[];
     created_at: string;
     updated_at: string;
@@ -37,6 +39,8 @@ export interface KegiatanFormData {
     latitude: number | null;
     longitude: number | null;
     uraian_kegiatan: string;
+    waktu_mulai: string;
+    waktu_selesai: string;
     dokumentasi?: File[];
     delete_dokumentasi?: number[];
 }

@@ -5,6 +5,7 @@ import {
     ChevronRight,
     MapPin,
     Calendar,
+    Clock,
     ExternalLink,
     Pencil,
     Trash2,
@@ -12,7 +13,7 @@ import {
 } from 'lucide-react';
 import { Button } from './ui';
 import type { Kegiatan } from '../types/kegiatan';
-import { formatTanggalJamKegiatan } from '../lib/tanggal';
+import { formatTanggalJamKegiatan, formatWaktuKegiatan } from '../lib/tanggal';
 
 interface KegiatanDetailModalProps {
     isOpen: boolean;
@@ -213,6 +214,28 @@ export function KegiatanDetailModal({
                                 <div>
                                     <p className="text-sm text-muted-foreground mb-1">Tanggal &amp; Waktu</p>
                                     <p className="font-medium capitalize">{formattedDate}</p>
+                                </div>
+                            </div>
+
+                            {/* Waktu mulai dan selesai */}
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div className="flex items-start gap-3">
+                                    <div className="p-2 rounded-xl bg-primary/10 text-primary shrink-0">
+                                        <Clock className="w-5 h-5" />
+                                    </div>
+                                    <div>
+                                        <p className="text-sm text-muted-foreground mb-1">Mulai</p>
+                                        <p className="font-medium capitalize">{formatWaktuKegiatan(kegiatan.waktu_mulai)}</p>
+                                    </div>
+                                </div>
+                                <div className="flex items-start gap-3">
+                                    <div className="p-2 rounded-xl bg-primary/10 text-primary shrink-0">
+                                        <Clock className="w-5 h-5" />
+                                    </div>
+                                    <div>
+                                        <p className="text-sm text-muted-foreground mb-1">Selesai</p>
+                                        <p className="font-medium capitalize">{formatWaktuKegiatan(kegiatan.waktu_selesai)}</p>
+                                    </div>
                                 </div>
                             </div>
 

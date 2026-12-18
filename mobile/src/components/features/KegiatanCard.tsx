@@ -3,9 +3,10 @@ import { View, Text, TouchableOpacity, Image } from '../../tw';
 import { COLORS, RADIUS, TYPOGRAPHY, SHADOWS } from '../../tokens';
 import { Kegiatan } from '../../types/kegiatan';
 import { haptics } from '../../services/haptics';
-import { MapPin, Calendar, ChevronRight, FileText, Image as ImageIcon } from 'lucide-react-native';
+import { MapPin, Calendar, Clock, ChevronRight, FileText, Image as ImageIcon } from 'lucide-react-native';
 import { StyleSheet } from 'react-native';
 import { toSecureMediaUrl } from '../../lib/mediaUrl';
+import { formatRentangWaktu } from '../../lib/format';
 
 interface KegiatanCardProps {
   item: Kegiatan;
@@ -59,6 +60,13 @@ export const KegiatanCard = memo(function KegiatanCard({ item, onPress }: Kegiat
                 {item.lokasi}
               </Text>
             </View>
+
+            {item.waktu_mulai && item.waktu_selesai ? (
+              <View style={styles.timeRow}>
+                <Clock color={COLORS.green} size={14} style={{ marginRight: 8 }} />
+                <Text style={styles.timeText}>{formatRentangWaktu(item.waktu_mulai, item.waktu_selesai)}</Text>
+              </View>
+            ) : null}
 
             <View style={styles.footer}>
               <View style={styles.photoInfo}>
@@ -122,6 +130,8 @@ const styles = StyleSheet.create({
   title: { color: COLORS.text, fontWeight: '600', fontSize: 16, lineHeight: 22, marginBottom: 8 },
   locationRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 12 },
   locationText: { color: COLORS.textSecondary, fontSize: 14, fontWeight: '500', flex: 1 },
+  timeRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 12 },
+  timeText: { color: COLORS.green, fontSize: 13, fontWeight: '600' },
   footer: {
     flexDirection: 'row',
     alignItems: 'center',
