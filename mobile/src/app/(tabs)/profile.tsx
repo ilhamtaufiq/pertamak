@@ -7,11 +7,11 @@ import { useQuery } from '@tanstack/react-query';
 import { api } from '../../lib/api';
 import { maskIdentifier } from '../../lib/format';
 import { useRouter } from 'expo-router';
-import { Alert, StatusBar, StyleSheet, ActivityIndicator } from 'react-native';
+import { StatusBar, StyleSheet, ActivityIndicator } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { APP_VERSION } from '../../config';
 import { confirmAction } from '../../services/dialogs';
-import * as Updates from 'expo-updates';
+import { infoUpdateBerjalan, periksaPembaruan } from '../../services/updates';
 import { TYPOGRAPHY, COLORS as T, RADIUS, SPACING } from '../../tokens';
 
 export default function ProfileTab() {
@@ -42,23 +42,12 @@ export default function ProfileTab() {
     router.replace('/(auth)/login');
   };
 
+  const infoUpdate = infoUpdateBerjalan();
+
   const handleCheckUpdate = async () => {
     try {
       setIsCheckingUpdate(true);
-      const update = await Updates.checkForUpdateAsync();
-      if (update.isAvailable) {
-        await Updates.fetchUpdateAsync();
-        Alert.alert('Pembaruan siap', 'Muat ulang aplikasi untuk memakai versi terbaru.', [
-          { text: 'Muat ulang', onPress: () => Updates.reloadAsync() },
-        ]);
-      } else {
-        Alert.alert('Sudah versi terbaru', 'Tidak ada pembaruan baru saat ini.');
-      }
-    } catch (e: any) {
-      Alert.alert(
-        'Gagal memeriksa pembaruan',
-        'Periksa koneksi internet Anda. Di Expo Go, pemeriksaan pembaruan tidak tersedia.\n\n' + e.message
-      );
+      await periksaPembaruan(false);
     } finally {
       setIsCheckingUpdate(false);
     }
@@ -107,7 +96,12 @@ export default function ProfileTab() {
             loading={isCheckingUpdate}
           />
           <Row icon={Heart} label="Bantuan" value="Hubungi admin kantor Anda" />
-          <Row icon={Info} label="Versi" value={`Pertamak Hub ${APP_VERSION}`} last />
+          <Row icon={Info} label="Versi" value={`Pertamak Hub ${APP_VERSION}`} />
+          <Row icon={Info} label="Channel update" value={infoUpdate.channel} />
+          <Row icon={Info} label="Runtime" value={infoUpdate.runtimeVersion} />
+          <Row icon={Info} label="Status update" value={infoUpdate.status} />
+          <Row icon={Info} label="ID update" value={infoUpdate.updateIdPendek} />
+          <Row icon={Info} label="Tanggal update" value={infoUpdate.tanggalUpdate} last />
         </Group>
 
         <TouchableOpacity
