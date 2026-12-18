@@ -493,7 +493,7 @@ export function MediaPage() {
                 <ModalHeader>Pindahkan ke...</ModalHeader>
                 <ModalBody>
                     <div className="space-y-4 py-2">
-                        <p className="text-sm text-muted-foreground mb-4">Pilih folder tujuan untuk <strong>{selectedItem?.name}</strong></p>
+                        <p className="text-sm text-muted-foreground mb-4 break-words">Pilih folder tujuan untuk <strong>{selectedItem?.name}</strong></p>
                         <div className="max-h-[300px] overflow-y-auto border border-border/40 rounded-2xl divide-y divide-border/20">
                             <button
                                 onClick={() => handleMove(null)}
@@ -511,7 +511,7 @@ export function MediaPage() {
                                     className="w-full flex items-center gap-3 p-3 hover:bg-primary/5 transition-colors text-left"
                                 >
                                     <FolderIcon className="w-5 h-5 text-primary fill-primary/10" />
-                                    <span className="text-sm font-medium">{folder.name}</span>
+                                    <span className="min-w-0 truncate text-sm font-medium">{folder.name}</span>
                                 </button>
                             ))}
                         </div>

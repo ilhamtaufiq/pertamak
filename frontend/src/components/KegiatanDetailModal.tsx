@@ -188,7 +188,7 @@ export function KegiatanDetailModal({
                                 </div>
                                 <div className="flex-1 min-w-0">
                                     <p className="text-sm text-muted-foreground mb-1">Lokasi</p>
-                                    <p className="font-medium leading-relaxed">{kegiatan.lokasi}</p>
+                                    <p className="font-medium leading-relaxed break-words">{kegiatan.lokasi}</p>
                                     {kegiatan.latitude && kegiatan.longitude && (
                                         <p className="text-xs text-muted-foreground mt-1">
                                             📍 {kegiatan.latitude.toFixed(6)}, {kegiatan.longitude.toFixed(6)}
@@ -246,7 +246,7 @@ export function KegiatanDetailModal({
                             <div>
                                 <h3 className="font-semibold text-lg mb-3">Uraian Kegiatan</h3>
                                 <div className="bg-muted/50 rounded-xl p-4">
-                                    <p className="text-foreground leading-relaxed whitespace-pre-line">
+                                    <p className="text-foreground leading-relaxed whitespace-pre-line break-words">
                                         {kegiatan.uraian_kegiatan}
                                     </p>
                                 </div>

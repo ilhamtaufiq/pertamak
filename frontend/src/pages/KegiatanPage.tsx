@@ -3,7 +3,7 @@ import { MapPin, Filter, FileText, Printer, Plus, Search } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient, useInfiniteQuery } from '@tanstack/react-query';
 import { useInView } from 'react-intersection-observer';
 import { format } from 'date-fns';
-import { Button, Modal, ModalHeader, ModalBody, ModalFooter, Input, TextArea, Spinner, ImageUploader, Select } from '../components/ui';
+import { Button, Modal, ModalHeader, ModalBody, ModalFooter, Input, TextArea, TanggalInput, Spinner, ImageUploader, Select } from '../components/ui';
 import { api } from '../lib/api';
 import { KegiatanCard } from '../components/KegiatanCard';
 import { KegiatanDetailModal } from '../components/KegiatanDetailModal';
@@ -298,7 +298,7 @@ export function KegiatanPage() {
             {/* Premium Filter Bar */}
             <section className="mb-6 animate-in fade-in slide-in-from-top-2 duration-500 relative z-30">
                 <div className="bg-card border border-border rounded-[20px] p-4 shadow-sm">
-                    <div className="flex items-center justify-between mb-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                         <div className="flex items-center gap-2">
                             <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
                                 <Filter className="w-4 h-4" />
@@ -364,7 +364,7 @@ export function KegiatanPage() {
                     </p>
 
                     <div className="grid grid-cols-3 gap-2">
-                        <div className="flex flex-col gap-1">
+                        <div className="flex min-w-0 flex-col gap-1">
                             <span className="text-xs font-bold text-muted-foreground ml-1">Hari</span>
                             <Select
                                 options={filterOptions.days}
@@ -373,7 +373,7 @@ export function KegiatanPage() {
                                 className="bg-card border border-border"
                             />
                         </div>
-                        <div className="flex flex-col gap-1">
+                        <div className="flex min-w-0 flex-col gap-1">
                             <span className="text-xs font-bold text-muted-foreground ml-1">Bulan</span>
                             <Select
                                 options={filterOptions.months}
@@ -382,7 +382,7 @@ export function KegiatanPage() {
                                 className="bg-card border border-border"
                             />
                         </div>
-                        <div className="flex flex-col gap-1">
+                        <div className="flex min-w-0 flex-col gap-1">
                             <span className="text-xs font-bold text-muted-foreground ml-1">Tahun</span>
                             <Select
                                 options={filterOptions.years}
@@ -507,7 +507,7 @@ export function KegiatanPage() {
                 <ModalHeader onClose={() => setIsPrintModalOpen(false)}>
                     Preview Jurnal SKP
                 </ModalHeader>
-                <ModalBody className="p-0 bg-muted overflow-hidden">
+                <ModalBody className="bg-muted">
                     <div className="max-h-[70vh] overflow-auto p-4 flex justify-center">
                         <div id="print-preview-content" className="bg-white shadow-xl origin-top scale-[0.6] sm:scale-[0.8] md:scale-100 min-w-[1000px]">
                             {isAdmin && !filterUser ? (
@@ -661,6 +661,10 @@ function KegiatanFormModal({ isOpen, onClose, kegiatan }: KegiatanFormModalProps
     const mutation = isEditing ? updateMutation : createMutation;
 
     const handleSubmit = () => {
+        if (!formData.tanggal) {
+            setWaktuError('Tanggal kegiatan harus diisi dengan format DD/MM/YYYY.');
+            return;
+        }
         const adaMulai = Boolean(mulaiTanggal || mulaiJam);
         const adaSelesai = Boolean(selesaiTanggal || selesaiJam);
         if ((adaMulai && !(mulaiTanggal && mulaiJam)) || (adaSelesai && !(selesaiTanggal && selesaiJam))) {
@@ -725,25 +729,23 @@ function KegiatanFormModal({ isOpen, onClose, kegiatan }: KegiatanFormModalProps
                 {isEditing ? 'Edit Kegiatan' : 'Tambah Kegiatan'}
             </ModalHeader>
             <ModalBody>
-                <Input
-                    type="date"
+                <TanggalInput
                     label="Tanggal"
                     required
                     value={formData.tanggal}
-                    onChange={(e) => setFormData(prev => ({ ...prev, tanggal: e.target.value }))}
+                    onChange={(iso) => setFormData(prev => ({ ...prev, tanggal: iso }))}
                 />
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="flex gap-2">
-                        <div className="flex-1">
-                            <Input
-                                type="date"
+                    <div className="grid grid-cols-[minmax(0,1fr)_7rem] gap-2">
+                        <div className="min-w-0">
+                            <TanggalInput
                                 label="Tanggal Mulai"
                                 value={mulaiTanggal}
-                                onChange={(e) => { setMulaiTanggal(e.target.value); setWaktuError(undefined); }}
+                                onChange={(iso) => { setMulaiTanggal(iso); setWaktuError(undefined); }}
                             />
                         </div>
-                        <div className="w-28">
+                        <div className="min-w-0">
                             <Input
                                 type="text"
                                 label="Jam Mulai"
@@ -755,16 +757,15 @@ function KegiatanFormModal({ isOpen, onClose, kegiatan }: KegiatanFormModalProps
                             />
                         </div>
                     </div>
-                    <div className="flex gap-2">
-                        <div className="flex-1">
-                            <Input
-                                type="date"
+                    <div className="grid grid-cols-[minmax(0,1fr)_7rem] gap-2">
+                        <div className="min-w-0">
+                            <TanggalInput
                                 label="Tanggal Selesai"
                                 value={selesaiTanggal}
-                                onChange={(e) => { setSelesaiTanggal(e.target.value); setWaktuError(undefined); }}
+                                onChange={(iso) => { setSelesaiTanggal(iso); setWaktuError(undefined); }}
                             />
                         </div>
-                        <div className="w-28">
+                        <div className="min-w-0">
                             <Input
                                 type="text"
                                 label="Jam Selesai"

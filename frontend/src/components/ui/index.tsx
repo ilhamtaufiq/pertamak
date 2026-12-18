@@ -4,7 +4,7 @@ export { Card, CardContent, CardFooter } from './Card';
 export { Spinner } from './Spinner';
 export { Chip } from './Chip';
 export { Avatar } from './Avatar';
-export { Input, TextArea } from './Input';
+export { Input, TextArea, TanggalInput } from './Input';
 export { Select } from './Select';
 export { ImageUploader } from './ImageUploader';
 export { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from './Table';

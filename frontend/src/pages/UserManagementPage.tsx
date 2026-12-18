@@ -375,7 +375,7 @@ const UserManagementPage: React.FC = () => {
 
                             <div className="space-y-2">
                                 <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest ml-1">Peran akses</label>
-                                <div className="grid grid-cols-2 gap-3">
+                                <div className="grid grid-cols-1 min-[480px]:grid-cols-2 gap-3">
                                     <button
                                         type="button"
                                         onClick={() => setFormData({ ...formData, role: 'karyawan' })}
@@ -399,7 +399,7 @@ const UserManagementPage: React.FC = () => {
 
                             <div className="pt-5 border-t border-border/40">
                                 <div className="space-y-2">
-                                    <div className="flex items-center justify-between mb-1">
+                                    <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
                                         <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest ml-1">Hubungkan ke profil karyawan</label>
                                         <span className="text-[9px] bg-muted text-muted-foreground font-black px-2 py-0.5 rounded-lg">OPSIONAL</span>
                                     </div>

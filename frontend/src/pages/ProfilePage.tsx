@@ -166,7 +166,7 @@ const ProfilePage: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-6 gap-6">
                 {/* Profile Picture Bento Card */}
                 <Card className="md:col-span-2 overflow-hidden border-none shadow-sm shadow-black/5 bg-card rounded-[20px]">
-                    <div className="relative flex flex-col items-center justify-center p-8 bg-sky-50/60 dark:bg-primary/5 h-full">
+                    <div className="relative flex flex-col items-center justify-center p-5 sm:p-8 bg-sky-50/60 dark:bg-primary/5 h-full">
                         <div className="group relative">
                             <div className="w-[120px] h-[120px] rounded-full overflow-hidden ring-4 ring-background shadow-lg transition-transform group-hover:scale-105 duration-500">
                                 <img
@@ -218,7 +218,7 @@ const ProfilePage: React.FC = () => {
                 </Card>
 
                 {/* Personal Information Bento Card */}
-                <Card className="md:col-span-4 border-none shadow-sm shadow-black/5 bg-card rounded-[20px] p-8">
+                <Card className="md:col-span-4 border-none shadow-sm shadow-black/5 bg-card rounded-[20px] p-5 sm:p-8">
                     <div className="flex items-center gap-3 mb-8">
                         <div className="p-3 rounded-2xl bg-sky-50 text-primary shadow-inner">
                             <User className="w-6 h-6" />
@@ -269,7 +269,7 @@ const ProfilePage: React.FC = () => {
                                 <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none text-muted-foreground/30">
                                     <Mail className="w-4 h-4" />
                                 </div>
-                                <div className="w-full bg-background/30 border-none rounded-2xl h-12 flex items-center pl-12 pr-4 text-sm font-medium text-muted-foreground/60 italic cursor-not-allowed">
+                                <div className="w-full min-w-0 bg-background/30 border-none rounded-2xl min-h-12 flex items-center pl-12 pr-4 py-2 text-sm font-medium text-muted-foreground/60 italic cursor-not-allowed break-all">
                                     {user.email}
                                 </div>
                             </div>
@@ -280,7 +280,7 @@ const ProfilePage: React.FC = () => {
                                 <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none text-muted-foreground/30">
                                     <ShieldCheck className="w-4 h-4" />
                                 </div>
-                                <div className="w-full bg-background/30 border-none rounded-2xl h-12 flex items-center pl-12 pr-4 text-sm font-medium text-muted-foreground/60 italic cursor-not-allowed">
+                                <div className="w-full min-w-0 bg-background/30 border-none rounded-2xl min-h-12 flex items-center pl-12 pr-4 py-2 text-sm font-medium text-muted-foreground/60 italic cursor-not-allowed break-all">
                                     {user.karyawan?.jabatan || '-'}
                                 </div>
                             </div>
@@ -301,7 +301,7 @@ const ProfilePage: React.FC = () => {
                 </Card>
 
                 {/* Security Bento Card */}
-                <Card className="md:col-span-6 border-none shadow-sm shadow-black/5 bg-card rounded-[20px] p-8 mt-2 overflow-hidden relative">
+                <Card className="md:col-span-6 border-none shadow-sm shadow-black/5 bg-card rounded-[20px] p-5 sm:p-8 mt-2 overflow-hidden relative">
                     <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-[80px] -translate-y-1/2 translate-x-1/2" />
 
                     <div className="relative z-10">

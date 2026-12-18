@@ -3,7 +3,7 @@ import { Plus, Filter, X, Printer, Calendar, AlertTriangle } from 'lucide-react'
 import { useState, useMemo, useEffect } from 'react';
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
-import { Button, Modal, ModalHeader, ModalBody, ModalFooter, Select, Spinner, Input } from './ui';
+import { Button, Modal, ModalHeader, ModalBody, ModalFooter, Select, Spinner, TanggalInput } from './ui';
 import { api } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
 import { JadwalPiketPrintView } from './JadwalPiketPrintView';
@@ -230,7 +230,7 @@ export function JadwalPiketSection() {
             {/* Premium Filter Section (Glassmorphism) */}
             <section className="animate-in fade-in slide-in-from-top-2 duration-500 delay-75">
                 <div className="bg-card border border-border rounded-[20px] p-4 shadow-sm">
-                    <div className="flex items-center justify-between mb-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                         <div className="flex items-center gap-2">
                             <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
                                 <Filter className="w-4 h-4" />
@@ -248,7 +248,7 @@ export function JadwalPiketSection() {
                     </div>
 
                     <div className="grid grid-cols-3 gap-3">
-                        <div className="flex flex-col gap-1">
+                        <div className="flex min-w-0 flex-col gap-1">
                             <span className="text-xs font-bold text-muted-foreground ml-1">Hari</span>
                             <Select
                                 options={filterOptions.days}
@@ -257,7 +257,7 @@ export function JadwalPiketSection() {
                                 className="bg-card border border-border"
                             />
                         </div>
-                        <div className="flex flex-col gap-1">
+                        <div className="flex min-w-0 flex-col gap-1">
                             <span className="text-xs font-bold text-muted-foreground ml-1">Bulan</span>
                             <Select
                                 options={filterOptions.months}
@@ -266,7 +266,7 @@ export function JadwalPiketSection() {
                                 className="bg-card border border-border"
                             />
                         </div>
-                        <div className="flex flex-col gap-1">
+                        <div className="flex min-w-0 flex-col gap-1">
                             <span className="text-xs font-bold text-muted-foreground ml-1">Tahun</span>
                             <Select
                                 options={filterOptions.years}
@@ -398,7 +398,7 @@ export function JadwalPiketSection() {
                 <ModalHeader onClose={() => setIsPrintModalOpen(false)}>
                     Preview Absensi Piket
                 </ModalHeader>
-                <ModalBody className="p-0 bg-muted overflow-hidden">
+                <ModalBody className="bg-muted">
                     <div className="max-h-[75vh] overflow-auto p-4 flex justify-center">
                         <div id="piket-print-preview" className="bg-white shadow-xl origin-top scale-[0.6] sm:scale-[0.8] md:scale-90 lg:scale-100 min-w-[800px]">
                             <JadwalPiketPrintView
@@ -463,6 +463,7 @@ function JadwalPiketFormModal({ isOpen, onClose, karyawans }: JadwalPiketFormMod
     });
 
     const handleSubmit = () => {
+        if (!formData.tanggal) return;
         createMutation.mutate(formData);
     };
 
@@ -470,12 +471,12 @@ function JadwalPiketFormModal({ isOpen, onClose, karyawans }: JadwalPiketFormMod
         <Modal isOpen={isOpen} onClose={onClose}>
             <ModalHeader onClose={onClose}>Tambah Jadwal Piket</ModalHeader>
             <ModalBody>
-                <div className="grid grid-cols-2 gap-3">
-                    <Input
+                <div className="grid grid-cols-1 min-[480px]:grid-cols-2 gap-3">
+                    <TanggalInput
                         label="Tanggal"
-                        type="date"
+                        required
                         value={formData.tanggal}
-                        onChange={(e) => setFormData(prev => ({ ...prev, tanggal: e.target.value }))}
+                        onChange={(iso) => setFormData(prev => ({ ...prev, tanggal: iso }))}
                     />
                     <div className="space-y-2">
                         <label className="block text-sm font-medium">Hari</label>
