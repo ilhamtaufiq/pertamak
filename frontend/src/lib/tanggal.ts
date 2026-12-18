@@ -134,3 +134,38 @@ export function gabungTanggalJam(tanggal: string, jam: string): string {
     if (!tanggal || !jam) return '';
     return `${tanggal}T${jam.replace('.', ':')}`;
 }
+
+/**
+ * Isian tanggal teks DD/MM/YYYY. Input date bawaan browser tidak dipakai
+ * karena tampilannya mengikuti locale (bisa mm/dd/yyyy). Nilai yang
+ * dipertukarkan dengan API tetap ISO YYYY-MM-DD.
+ */
+export function formatInputTanggal(raw: string): string {
+    const digits = raw.replace(/\D/g, '').slice(0, 8);
+    if (digits.length <= 2) return digits;
+    if (digits.length <= 4) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
+    return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+}
+
+/** ISO YYYY-MM-DD menjadi tampilan DD/MM/YYYY; kosong bila tidak valid. */
+export function isoKeTanggalInput(iso: string): string {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+    if (!m) return '';
+    return `${m[3]}/${m[2]}/${m[1]}`;
+}
+
+/** Tampilan DD/MM/YYYY menjadi ISO YYYY-MM-DD; kosong bila bukan tanggal nyata. */
+export function tanggalInputKeIso(value: string): string {
+    const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
+    if (!m) return '';
+    const [, dd, mm, yyyy] = m;
+    const d = new Date(Date.UTC(Number(yyyy), Number(mm) - 1, Number(dd)));
+    if (
+        d.getUTCFullYear() !== Number(yyyy) ||
+        d.getUTCMonth() !== Number(mm) - 1 ||
+        d.getUTCDate() !== Number(dd)
+    ) {
+        return '';
+    }
+    return `${yyyy}-${mm}-${dd}`;
+}

@@ -48,22 +48,22 @@ export function Select({ label, value, onChange, options, placeholder = 'Pilih..
     }, [isOpen, showSearch]);
 
     return (
-        <div className={`space-y-1.5 ${className}`} ref={selectRef}>
+        <div className={`min-w-0 space-y-1.5 ${className}`} ref={selectRef}>
             {label && (
-                <label className="block text-sm font-medium text-foreground">{label}</label>
+                <label className="block text-sm font-medium text-foreground break-words">{label}</label>
             )}
             <div className="relative">
                 <button
                     type="button"
                     onClick={() => !disabled && setIsOpen(!isOpen)}
                     disabled={disabled}
-                    className={`w-full px-4 py-2.5 rounded-xl border bg-card text-left flex items-center justify-between transition-all disabled:bg-muted disabled:cursor-not-allowed ${isOpen ? 'border-primary ring-2 ring-primary/20' : 'border-border'
+                    className={`w-full min-w-0 px-4 py-2.5 rounded-xl border bg-card text-left flex items-center justify-between gap-2 transition-all disabled:bg-muted disabled:cursor-not-allowed ${isOpen ? 'border-primary ring-2 ring-primary/20' : 'border-border'
                         } ${error ? 'border-danger' : ''}`}
                 >
-                    <span className={selectedOption ? 'text-card-foreground' : 'text-muted-foreground'}>
+                    <span className={`min-w-0 truncate ${selectedOption ? 'text-card-foreground' : 'text-muted-foreground'}`}>
                         {selectedOption?.label || placeholder}
                     </span>
-                    <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                    <ChevronDown className={`w-4 h-4 shrink-0 text-muted-foreground transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                 </button>
 
                 {isOpen && (
@@ -75,7 +75,7 @@ export function Select({ label, value, onChange, options, placeholder = 'Pilih..
                                     <input
                                         ref={searchInputRef}
                                         type="text"
-                                        className="w-full pl-9 pr-4 py-1.5 text-xs bg-muted border-none rounded-lg focus:ring-1 focus:ring-primary outline-none"
+                                        className="w-full min-w-0 pl-9 pr-4 py-1.5 text-xs bg-muted border-none rounded-lg focus:ring-1 focus:ring-primary outline-none"
                                         placeholder="Cari..."
                                         value={searchTerm}
                                         onChange={(e) => setSearchTerm(e.target.value)}
@@ -97,7 +97,7 @@ export function Select({ label, value, onChange, options, placeholder = 'Pilih..
                                         className={`w-full px-4 py-2 text-left flex items-center justify-between hover:bg-muted transition-colors ${option.value === value ? 'text-primary bg-primary/5' : 'text-card-foreground text-sm'
                                             }`}
                                     >
-                                        <span className="truncate">{option.label}</span>
+                                        <span className="min-w-0 truncate">{option.label}</span>
                                         {option.value === value && <Check className="w-4 h-4 flex-shrink-0" />}
                                     </button>
                                 ))

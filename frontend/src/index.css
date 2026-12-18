@@ -144,3 +144,9 @@
     color: var(--color-foreground) !important;
   }
 }
+/* Uploader foto di dalam modal tidak boleh mendorong lebar modal */
+.uppy-Dropzone-container,
+.uppy-FilesGrid {
+  max-width: 100%;
+  box-sizing: border-box;
+}

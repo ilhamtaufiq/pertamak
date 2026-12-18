@@ -276,7 +276,7 @@ function KaryawanFormModal({ isOpen, onClose, karyawan }: KaryawanFormModalProps
                     onChange={(e) => setFormData(prev => ({ ...prev, jabatan: e.target.value }))}
                 />
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 min-[480px]:grid-cols-2 gap-3">
                     <Input
                         label="NIP"
                         value={formData.nip || ''}
