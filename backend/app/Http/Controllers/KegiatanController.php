@@ -14,6 +14,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use PhpOffice\PhpWord\PhpWord;
+use PhpOffice\PhpWord\Settings;
 use PhpOffice\PhpWord\IOFactory;
 use PhpOffice\PhpWord\SimpleType\Jc;
 use PhpOffice\PhpWord\Style\Table;
@@ -48,6 +49,11 @@ class KegiatanController extends Controller
         $kegiatans = $this->filteredQuery($filters)
             ->orderBy('tanggal', 'asc')
             ->get();
+
+        // Escaping XML PhpWord mati secara default: teks berisi & atau <
+        // (termasuk header Hari/Tanggal & Waktu) tertulis mentah dan membuat
+        // document.xml tidak valid. Aktifkan supaya semua teks ter-escape.
+        Settings::setOutputEscapingEnabled(true);
 
         $phpWord = new PhpWord();
 
