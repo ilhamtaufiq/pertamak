@@ -72,7 +72,7 @@ export function AppSidebar({
   );
 
   return (
-    <aside className="hidden md:flex fixed inset-y-0 left-0 z-40 w-[17.5rem] flex-col border-r border-border bg-card">
+    <aside className="hidden md:flex fixed inset-y-0 left-0 z-40 w-[17rem] flex-col border-r border-border bg-card">
       {/* Brand */}
       <div className="relative overflow-hidden border-b border-border">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/12 via-primary/5 to-transparent pointer-events-none" />
@@ -81,8 +81,8 @@ export function AppSidebar({
             <img src="/logo.png" alt="Pertamak" className="w-full h-full object-cover" />
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-bold text-foreground tracking-tight truncate">UPTD Pertamak</p>
-            <p className="text-[11px] text-muted-foreground font-medium">Portal Pegawai Web</p>
+            <p className="text-sm font-extrabold text-foreground tracking-tight">Pertamak Hub</p>
+            <p className="text-[11px] text-muted-foreground font-medium leading-snug">UPTD Pertamanan &amp; Pemakaman<br />Disperkim Cianjur</p>
           </div>
         </div>
       </div>
@@ -91,7 +91,7 @@ export function AppSidebar({
       <div className="px-4 pt-4 pb-1">
         <Button
           variant="primary"
-          className="w-full justify-center gap-2 rounded-xl h-11 font-bold shadow-md shadow-primary/25 hover:shadow-lg hover:shadow-primary/30 transition-shadow"
+          className="w-full justify-center gap-2 h-12 font-bold shadow-md shadow-primary/25 hover:shadow-lg hover:shadow-primary/30 transition-shadow"
           onClick={onAddClick}
         >
           <Plus className="w-4 h-4" strokeWidth={2.5} />
@@ -117,16 +117,16 @@ export function AppSidebar({
                       key={item.id}
                       type="button"
                       onClick={() => onPageChange(item.id)}
-                      className={`group relative w-full flex items-center gap-3 pl-3 pr-2.5 py-2.5 rounded-xl text-left transition-all ${
+                      className={`group relative w-full min-h-12 flex items-center gap-3 pl-3 pr-2.5 py-2 rounded-xl text-left transition-all ${
                         active
-                          ? 'bg-primary text-primary-foreground shadow-md shadow-primary/25'
+                          ? 'bg-sky-50 text-primary-dark dark:bg-primary/15 dark:text-primary'
                           : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                       }`}
                     >
                       <span
                         className={`flex items-center justify-center w-9 h-9 rounded-lg shrink-0 transition-colors ${
                           active
-                            ? 'bg-white/20 text-primary-foreground'
+                            ? 'bg-primary text-white'
                             : 'bg-muted text-muted-foreground group-hover:bg-card group-hover:text-foreground'
                         }`}
                       >
@@ -135,21 +135,21 @@ export function AppSidebar({
                       <span className="min-w-0 flex-1">
                         <span
                           className={`block text-[13px] font-semibold leading-tight ${
-                            active ? 'text-primary-foreground' : 'text-foreground'
+                            active ? 'text-primary-dark dark:text-primary' : 'text-foreground'
                           }`}
                         >
                           {item.label}
                         </span>
                         <span
                           className={`block text-[11px] leading-tight mt-0.5 ${
-                            active ? 'text-primary-foreground/75' : 'text-muted-foreground'
+                            active ? 'text-primary-dark/75 dark:text-primary/75' : 'text-muted-foreground'
                           }`}
                         >
                           {item.description}
                         </span>
                       </span>
                       {active && (
-                        <ChevronRight className="w-4 h-4 text-primary-foreground/80 shrink-0" />
+                        <ChevronRight className="w-4 h-4 text-primary shrink-0" />
                       )}
                     </button>
                   );
@@ -173,7 +173,7 @@ export function AppSidebar({
             <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-success border-2 border-card" />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-[13px] font-semibold text-foreground truncate">{userName}</p>
+            <p className="text-[13px] font-semibold text-foreground leading-snug break-words" title={userName}>{userName}</p>
             <p className="text-[10px] font-medium text-muted-foreground">
               {isAdmin ? 'Administrator' : 'Pegawai'}
             </p>

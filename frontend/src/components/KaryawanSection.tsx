@@ -1,9 +1,10 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { User, Plus, Pencil, Trash2 } from 'lucide-react';
+import { User, Plus, Pencil, Trash2, Search } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { Button, Modal, ModalHeader, ModalBody, ModalFooter, Input, Avatar, Spinner } from './ui';
 import { api } from '../lib/api';
 import type { Karyawan, KaryawanFormData } from '../types/karyawan';
+import { maskIdentifier } from '../lib/mask';
 
 interface KaryawanResponse {
     data: Karyawan[];
@@ -61,7 +62,7 @@ export function KaryawanSection() {
         return (
             <div className="flex flex-col items-center justify-center py-12 gap-4">
                 <Spinner size="lg" color="primary" />
-                <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest animate-pulse">Syncing Personnel Data...</p>
+                <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest animate-pulse">Memuat data karyawan…</p>
             </div>
         );
     }
@@ -73,117 +74,109 @@ export function KaryawanSection() {
                 <div>
                     <div className="flex items-center gap-2 mb-1">
                         <div className="w-8 h-1 bg-primary rounded-full" />
-                        <span className="text-[10px] font-black text-primary uppercase tracking-[0.2em]">Personnel Management</span>
+                        <span className="text-[11px] font-bold text-primary-dark dark:text-primary uppercase tracking-[0.14em]">Data Pegawai</span>
                     </div>
-                    <h2 className="text-2xl font-black text-foreground tracking-tight">Daftar Karyawan</h2>
-                    <p className="text-muted-foreground text-sm font-medium">Monitoring dan kelola data profil tim lapangan.</p>
+                    <h2 className="text-[26px] font-extrabold text-foreground tracking-tight">Karyawan</h2>
+                    <p className="text-muted-foreground text-sm font-medium">Data pegawai UPTD. NIP dan kontak disamarkan di daftar; nilai penuh hanya di form edit.</p>
                 </div>
                 <Button
                     variant="primary"
                     size="sm"
-                    className="h-10 px-5 gap-2 text-[11px] font-bold shadow-lg shadow-primary/20 hover:scale-105 active:scale-95 transition-all"
+                    className="min-h-12 px-5 gap-2 text-sm font-bold shadow-md shadow-primary/20"
                     onClick={handleAdd}
                 >
                     <Plus className="w-4 h-4" strokeWidth={3} />
-                    TAMBAH PEGAWAI
+                    Tambah Karyawan
                 </Button>
             </div>
 
             {/* Glassmorphism Search Bar */}
-            <div className="bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl border border-white/40 dark:border-white/10 rounded-3xl p-3 shadow-sm">
+            <div className="bg-card border border-border rounded-[20px] p-3 shadow-sm">
                 <div className="relative">
                     <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none">
-                        <User className="w-4 h-4 text-primary opacity-50" />
+                        <Search className="w-4 h-4 text-muted-foreground" />
                     </div>
                     <input
                         type="text"
-                        placeholder="Cari nama, jabatan, atau NIP..."
+                        placeholder="Cari nama atau jabatan…" aria-label="Cari nama atau jabatan"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full bg-background/50 border-none rounded-2xl py-3 pl-11 pr-4 text-sm font-medium placeholder:text-muted-foreground/50 focus:ring-2 focus:ring-primary/20 transition-all shadow-inner"
+                        className="w-full min-h-[46px] bg-card border border-border rounded-xl py-3 pl-11 pr-4 text-sm placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none"
                     />
                 </div>
             </div>
 
-            {/* Personnel Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {filteredData.length > 0 ? (
-                    filteredData.map((karyawan, index) => (
-                        <div
-                            key={karyawan.id}
-                            className="group bg-card border border-border/40 p-5 rounded-[2rem] shadow-sm hover:shadow-xl hover:shadow-primary/5 transition-all duration-300 active:scale-[0.98] animate-in fade-in slide-in-from-bottom-2 duration-500"
-                            style={{ animationDelay: `${index * 50}ms` }}
-                        >
-                            <div className="flex items-start justify-between mb-4">
-                                <div className="relative">
-                                    <Avatar
-                                        src={karyawan.foto?.thumb}
-                                        alt={karyawan.nama}
-                                        size="lg"
-                                        className="ring-4 ring-background shadow-md"
-                                        fallback={<User className="w-6 h-6 text-muted-foreground/40" />}
-                                    />
-                                    <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-success rounded-full border-2 border-card shadow-sm" />
-                                </div>
-                                <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                    <button
-                                        onClick={() => handleEdit(karyawan)}
-                                        className="p-2 rounded-xl bg-muted/50 text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
-                                    >
-                                        <Pencil className="w-3.5 h-3.5" />
-                                    </button>
-                                    <button
-                                        onClick={() => handleDelete(karyawan.id)}
-                                        className="p-2 rounded-xl bg-muted/50 text-muted-foreground hover:text-danger hover:bg-danger/10 transition-colors"
-                                    >
-                                        <Trash2 className="w-3.5 h-3.5" />
-                                    </button>
-                                </div>
-                            </div>
+            {/* Tabel desktop */}
+            <div className="hidden md:block overflow-hidden rounded-[20px] border border-border bg-card shadow-sm">
+                <div className="overflow-x-auto">
+                    <table className="w-full text-left text-sm">
+                        <thead>
+                            <tr className="border-b border-border text-xs uppercase tracking-wide text-muted-foreground">
+                                <th className="px-4 py-3 font-bold">Nama</th>
+                                <th className="px-4 py-3 font-bold">NIP</th>
+                                <th className="px-4 py-3 font-bold">Jabatan</th>
+                                <th className="px-4 py-3 font-bold">Kontak</th>
+                                <th className="px-4 py-3 font-bold text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {filteredData.map((karyawan) => (
+                                <tr key={karyawan.id} className="border-b border-border/60 last:border-0 hover:bg-muted/40">
+                                    <td className="px-4 py-3">
+                                        <div className="flex items-center gap-3">
+                                            <Avatar src={karyawan.foto?.thumb} alt={karyawan.nama} size="sm" fallback={<User className="w-4 h-4 text-muted-foreground" />} />
+                                            <span className="font-bold text-foreground break-words">{karyawan.nama}</span>
+                                        </div>
+                                    </td>
+                                    <td className="px-4 py-3 font-mono text-[13px] text-muted-foreground">{maskIdentifier(karyawan.nip)}</td>
+                                    <td className="px-4 py-3 text-muted-foreground">{karyawan.jabatan}</td>
+                                    <td className="px-4 py-3 font-mono text-[13px] text-muted-foreground">{maskIdentifier(karyawan.no_hp)}</td>
+                                    <td className="px-4 py-3">
+                                        <div className="flex justify-end gap-1">
+                                            <button type="button" aria-label={`Edit ${karyawan.nama}`} onClick={() => handleEdit(karyawan)} className="flex min-h-11 min-w-11 items-center justify-center rounded-full text-muted-foreground hover:bg-sky-50 hover:text-primary-dark dark:hover:bg-primary/15">
+                                                <Pencil className="w-4 h-4" />
+                                            </button>
+                                            <button type="button" aria-label={`Hapus ${karyawan.nama}`} onClick={() => handleDelete(karyawan.id)} className="flex min-h-11 min-w-11 items-center justify-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive">
+                                                <Trash2 className="w-4 h-4" />
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            ))}
+                            {filteredData.length === 0 && (
+                                <tr><td colSpan={5} className="px-4 py-10 text-center text-muted-foreground">Tidak ada karyawan yang cocok dengan pencarian.</td></tr>
+                            )}
+                        </tbody>
+                    </table>
+                </div>
+                <p className="border-t border-border px-4 py-3 text-[13px] text-muted-foreground">Menampilkan {filteredData.length} karyawan</p>
+            </div>
 
-                            <div className="space-y-1">
-                                <h3 className="text-lg font-black text-foreground leading-tight tracking-tight group-hover:text-primary transition-colors">
-                                    {karyawan.nama}
-                                </h3>
-                                <div className="flex items-center gap-2">
-                                    <span className="text-[10px] font-bold text-primary bg-primary/5 px-2 py-0.5 rounded-lg uppercase tracking-wider">
-                                        {karyawan.jabatan}
-                                    </span>
-                                </div>
+            {/* Kartu mobile */}
+            <div className="grid grid-cols-1 gap-3 md:hidden">
+                {filteredData.map((karyawan) => (
+                    <div key={karyawan.id} className="rounded-[18px] border border-border bg-card p-4 shadow-sm">
+                        <div className="flex items-start gap-3">
+                            <Avatar src={karyawan.foto?.thumb} alt={karyawan.nama} size="md" fallback={<User className="w-5 h-5 text-muted-foreground" />} />
+                            <div className="min-w-0 flex-1">
+                                <h3 className="font-bold text-foreground leading-snug break-words">{karyawan.nama}</h3>
+                                <p className="text-xs text-muted-foreground mt-0.5">{karyawan.jabatan}</p>
+                                <p className="font-mono text-[13px] text-muted-foreground mt-2">NIP {maskIdentifier(karyawan.nip)}</p>
+                                <p className="font-mono text-[13px] text-muted-foreground">Kontak {maskIdentifier(karyawan.no_hp)}</p>
                             </div>
-
-                            <div className="mt-4 pt-4 border-t border-border/40 grid grid-cols-2 gap-2">
-                                <div className="flex flex-col">
-                                    <span className="text-[9px] font-black text-muted-foreground uppercase opacity-60 tracking-tighter">NIP / ID</span>
-                                    <span className="text-xs font-bold text-foreground tabular-nums tracking-tight truncate">
-                                        {karyawan.nip || 'Guest'}
-                                    </span>
-                                </div>
-                                <div className="flex flex-col text-right">
-                                    <span className="text-[9px] font-black text-muted-foreground uppercase opacity-60 tracking-tighter">CONTACT</span>
-                                    <span className="text-xs font-bold text-foreground tabular-nums tracking-tight truncate">
-                                        {karyawan.no_hp || '-'}
-                                    </span>
-                                </div>
+                            <div className="flex flex-col gap-1">
+                                <button type="button" aria-label={`Edit ${karyawan.nama}`} onClick={() => handleEdit(karyawan)} className="flex min-h-11 min-w-11 items-center justify-center rounded-full text-muted-foreground hover:bg-sky-50 hover:text-primary-dark">
+                                    <Pencil className="w-4 h-4" />
+                                </button>
+                                <button type="button" aria-label={`Hapus ${karyawan.nama}`} onClick={() => handleDelete(karyawan.id)} className="flex min-h-11 min-w-11 items-center justify-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive">
+                                    <Trash2 className="w-4 h-4" />
+                                </button>
                             </div>
                         </div>
-                    ))
-                ) : (
-                    <div className="col-span-full flex flex-col items-center justify-center py-20 bg-card/50 border-2 border-dashed border-border/40 rounded-[3rem]">
-                        <div className="p-4 rounded-full bg-muted/50 mb-4">
-                            <User className="w-8 h-8 text-muted-foreground/20" />
-                        </div>
-                        <h4 className="text-sm font-black text-foreground uppercase tracking-widest">No Personnel Found</h4>
-                        <p className="text-xs text-muted-foreground mt-1">Coba sesuaikan kata kunci pencarian Anda.</p>
-                        {searchQuery && (
-                            <button
-                                onClick={() => setSearchQuery('')}
-                                className="mt-4 text-[10px] font-bold text-primary uppercase underline underline-offset-4"
-                            >
-                                Clear Search
-                            </button>
-                        )}
                     </div>
+                ))}
+                {filteredData.length === 0 && (
+                    <p className="py-10 text-center text-sm text-muted-foreground">Tidak ada karyawan yang cocok dengan pencarian.</p>
                 )}
             </div>
 

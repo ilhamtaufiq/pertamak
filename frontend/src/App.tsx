@@ -65,7 +65,7 @@ const menuItems = [
     label: 'Media',
     description: 'File manager',
     icon: FolderOpen,
-    color: 'bg-indigo-500',
+    color: 'bg-sky-500',
   },
   {
     id: 'profile' as PageType,
@@ -243,7 +243,7 @@ function App() {
           >
             <div
               className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${
-                isAdmin ? 'bg-indigo-50 text-indigo-600' : 'bg-muted text-muted-foreground'
+                isAdmin ? 'bg-sky-50 text-sky-600' : 'bg-muted text-muted-foreground'
               }`}
             >
               <Shield className="w-5 h-5" />
@@ -265,7 +265,9 @@ function App() {
             const colorMap: Record<string, string> = {
               'bg-blue-500': 'bg-blue-50 text-blue-600',
               'bg-emerald-500': 'bg-emerald-50 text-emerald-600',
-              'bg-orange-500': 'bg-orange-50 text-orange-600',
+              'bg-orange-500': 'bg-amber-50 text-amber-600',
+              'bg-sky-500': 'bg-sky-50 text-sky-600',
+              'bg-slate-500': 'bg-slate-100 text-slate-600',
             };
             return (
               <button
@@ -302,6 +304,20 @@ function App() {
         </div>
       </section>
 
+      {!statsLoading && stats !== null && stats.jadwal_piket_today_count === 0 && (
+        <button
+          type="button"
+          onClick={() => setCurrentPage('piket')}
+          className="mb-6 flex w-full min-h-14 items-center gap-3 rounded-[20px] border border-amber-200 bg-amber-50 p-4 text-left dark:border-amber-900 dark:bg-amber-950/40"
+        >
+          <Calendar className="w-5 h-5 shrink-0 text-amber-600" />
+          <span>
+            <span className="block text-sm font-bold text-amber-800 dark:text-amber-200">Butuh tindakan: piket hari ini kosong</span>
+            <span className="block text-xs text-amber-700 dark:text-amber-300 mt-0.5">Belum ada petugas terjadwal hari ini. Ketuk untuk membuka Jadwal Piket.</span>
+          </span>
+        </button>
+      )}
+
       {isAdmin && <OnlineUsersWidget onOpenMap={() => setCurrentPage('map')} />}
 
       <section className="mb-6">
@@ -319,14 +335,14 @@ function App() {
                 <Users className="w-6 h-6 text-primary-foreground" />
               </div>
               <div className="flex-1">
-                <h4 className="text-sm font-bold text-emerald-900 leading-tight">Pantau Kehadiran</h4>
+                <h4 className="text-sm font-bold text-emerald-900 leading-tight">Peta Petugas Online</h4>
                 <p className="text-xs text-emerald-700/70 mt-0.5">
                   Lihat siapa saja yang sedang bertugas di lapangan saat ini.
                 </p>
               </div>
             </button>
           )}
-          <div className="p-1 rounded-[2rem] bg-gradient-to-br from-blue-500 to-indigo-600 shadow-lg shadow-blue-200">
+          <div className="p-1 rounded-[2rem] bg-gradient-to-br from-primary to-park shadow-lg shadow-primary/20">
             <div className="bg-white/10 backdrop-blur-sm p-5 rounded-[1.8rem] flex flex-col gap-4">
               <div className="flex justify-between items-start">
                 <div className="p-2 rounded-xl bg-white/20">
@@ -344,7 +360,7 @@ function App() {
               </div>
               <Button
                 variant="secondary"
-                className="w-full bg-card text-blue-600 font-bold hover:bg-blue-50 border-none"
+                className="w-full bg-card text-primary-dark font-bold hover:bg-sky-50 border-none"
                 onClick={() => setCurrentPage('kegiatan')}
               >
                 Buka Jurnal
@@ -357,7 +373,7 @@ function App() {
   );
 
   return (
-    <div className="min-h-screen bg-background pb-32 md:pb-0">
+    <div className="min-h-screen bg-background pb-24 md:pb-0">
       <LocationTracker />
 
       <AppSidebar
@@ -406,10 +422,8 @@ function App() {
               <span className="text-[10px] font-bold text-muted-foreground leading-none opacity-60">
                 {currentPage === 'home' ? 'PROFIL PEGAWAI' : 'HALAMAN'}
               </span>
-              <h1 className="font-bold text-foreground text-sm leading-tight tracking-tight truncate">
-                {currentPage === 'home'
-                  ? user.name
-                  : menuItems.find((m) => m.id === currentPage)?.label || 'Detail'}
+              <h1 className="font-bold text-foreground text-sm leading-tight tracking-tight break-words" title={pageTitle(currentPage, user.name)}>
+                {pageTitle(currentPage, user.name)}
               </h1>
             </div>
           </div>
@@ -429,7 +443,7 @@ function App() {
       </header>
 
       {/* Desktop top bar */}
-      <header className="hidden md:flex sticky top-0 z-30 md:ml-[17.5rem] h-16 items-center justify-between border-b border-border bg-card/90 backdrop-blur-xl px-6 lg:px-8">
+      <header className="hidden md:flex sticky top-0 z-30 md:ml-[17rem] h-16 items-center justify-between border-b border-border bg-card/90 backdrop-blur-xl px-6 lg:px-8">
         <div className="min-w-0">
           <div className="flex items-center gap-2 text-[11px] font-medium text-muted-foreground">
             <span>Portal</span>
@@ -460,7 +474,7 @@ function App() {
               />
             </div>
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-foreground max-w-[10rem] truncate leading-tight">
+              <p className="text-sm font-semibold text-foreground max-w-[14rem] leading-tight break-words" title={user.name}>
                 {user.name}
               </p>
               <p className="text-[10px] font-medium text-muted-foreground">
@@ -472,7 +486,7 @@ function App() {
       </header>
 
       {/* Main Content */}
-      <main className="px-4 py-4 md:ml-[17.5rem] md:px-6 lg:px-8 md:py-7">
+      <main className="px-4 py-4 md:ml-[17rem] md:px-6 lg:px-8 md:py-7">
         <div className="mx-auto w-full max-w-7xl">
           {currentPage === 'home' ? (
             <>
@@ -490,7 +504,7 @@ function App() {
               </div>
             </>
           ) : (
-            <div className="md:rounded-2xl md:border md:border-border md:bg-card md:p-6 lg:p-8 md:shadow-sm">
+            <div className="md:rounded-[20px] md:border md:border-border md:bg-card md:p-6 lg:p-8 md:shadow-sm">
               {renderPage()}
             </div>
           )}
@@ -501,6 +515,7 @@ function App() {
         activePage={currentPage}
         onPageChange={setCurrentPage}
         onAddClick={() => setIsFormOpen(true)}
+        isAdmin={isAdmin}
       />
 
       {isFormOpen && (

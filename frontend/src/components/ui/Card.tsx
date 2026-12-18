@@ -9,7 +9,7 @@ interface CardProps {
 export function Card({ children, className = '', onClick }: CardProps) {
     return (
         <div
-            className={`bg-card text-card-foreground rounded-2xl card-shadow border border-border overflow-hidden ${className}`}
+            className={`bg-card text-card-foreground rounded-[20px] card-shadow border border-border overflow-hidden ${className}`}
             onClick={onClick}
         >
             {children}
