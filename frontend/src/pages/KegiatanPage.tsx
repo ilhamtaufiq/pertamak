@@ -211,6 +211,9 @@ export function KegiatanPage() {
                 // Copy styles from the current document
                 const styles = document.querySelectorAll('style, link[rel="stylesheet"]');
                 styles.forEach(style => doc.write(style.outerHTML));
+                // Paksa terang setelah style aplikasi tersalin, supaya tema gelap
+                // sistem (teks nyaris putih) tidak ikut ke hasil cetak/PDF.
+                doc.write('<style>:root{color-scheme:light}html,body{background:#fff!important;color:#000!important}#print-area,#print-area *{color:#000!important}#print-area{background:#fff!important}</style>');
                 doc.write('</head><body>');
                 doc.write(printContent.innerHTML);
                 doc.write('</body></html>');

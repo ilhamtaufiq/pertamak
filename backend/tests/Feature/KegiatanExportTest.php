@@ -124,10 +124,16 @@ class KegiatanExportTest extends TestCase
         $zip = new \ZipArchive();
         $zip->open($response->baseResponse->getFile()->getRealPath());
         $documentXml = $zip->getFromName('word/document.xml');
+        $stylesXml = $zip->getFromName('word/styles.xml');
         $zip->close();
+        $this->assertStringContainsString('000000', $stylesXml);
 
         $this->assertStringContainsString('Hari/Tanggal &amp; Waktu', $documentXml);
         $this->assertStringContainsString('Senin, 2 Maret 2026, 09.41 WIB', $documentXml);
+        // Warna font eksplisit hitam, bukan otomatis yang bisa tampil putih
+        // mengikuti tema gelap pembaca DOCX.
+        $this->assertStringContainsString('w:val="000000"', $documentXml);
+        $this->assertStringNotContainsString('w:val="FFFFFF"', $documentXml);
     }
 
     public function test_docx_export_works_for_karyawan(): void

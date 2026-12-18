@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" style="color-scheme: light">
 <head>
     <meta charset="utf-8">
     <title>Laporan Kegiatan</title>
     <style>
         @page { margin: 28px; }
-        body { font-family: DejaVu Sans, sans-serif; font-size: 10px; color: #000; }
+        body { font-family: DejaVu Sans, sans-serif; font-size: 10px; color: #000; background: #fff; }
+        h1, p, table, th, td { color: #000; }
         h1 { text-align: center; font-size: 16px; margin: 0 0 6px; }
         .meta { text-align: center; font-weight: bold; margin: 0 0 2px; }
         table { width: 100%; border-collapse: collapse; margin-top: 14px; }
@@ -16,7 +17,7 @@
         .uraian { white-space: pre-line; }
         .foto-cell { text-align: center; }
         .foto { width: 120px; height: 120px; margin: 3px; }
-        .empty { text-align: center; color: #555; padding: 16px; }
+        .empty { text-align: center; color: #333; padding: 16px; }
     </style>
 </head>
 <body>
