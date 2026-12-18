@@ -86,7 +86,7 @@ export default function LoginScreen() {
         <title>Masuk - Pertamak Hub</title>
         <meta name="description" content="Halaman masuk Pertamak Hub untuk pelaporan kegiatan lapangan" />
       </Head>
-      <StatusBar barStyle="light-content" />
+      <StatusBar barStyle="dark-content" />
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.flex1}
@@ -107,7 +107,7 @@ export default function LoginScreen() {
               accessibilityLabel="Logo Kabupaten Cianjur"
             />
             <Text style={styles.brandTitle}>Pertamak Hub</Text>
-            <Text style={styles.brandSubtitle}>Kabupaten Cianjur</Text>
+            <Text style={styles.brandSubtitle}>UPTD Pertamanan dan Pemakaman Disperkim Kabupaten Cianjur</Text>
           </Animated.View>
 
           {/* Login Card */}
@@ -121,7 +121,7 @@ export default function LoginScreen() {
 
                 {error ? (
                   <Animated.View entering={FadeInDown} style={styles.errorBox}>
-                    <ShieldAlert color="#FCA5A5" size={20} style={{ marginRight: 12 }} />
+                    <ShieldAlert color="#E11D48" size={20} style={{ marginRight: 12 }} />
                     <Text style={styles.errorText}>{error}</Text>
                   </Animated.View>
                 ) : null}
@@ -202,6 +202,7 @@ export default function LoginScreen() {
           </Animated.View>
 
           <Animated.View entering={FadeInUp.delay(400)} style={styles.footerSection}>
+            <Text style={styles.footerText}>Aplikasi internal petugas UPTD Pertamanan dan Pemakaman.</Text>
             <Text style={styles.footerText}>Pertamak Hub v{APP_VERSION}</Text>
           </Animated.View>
         </ScrollView>
@@ -217,7 +218,7 @@ const styles = StyleSheet.create({
   brandSection: { alignItems: 'center', marginBottom: 40 },
   brandTitle: { color: T.text, ...TYPOGRAPHY.display },
   brandLogo: { width: 96, height: 96, marginBottom: SPACING.md },
-  brandSubtitle: { color: T.textSecondary, ...TYPOGRAPHY.caption, marginTop: 2 },
+  brandSubtitle: { color: T.textSecondary, ...TYPOGRAPHY.caption, marginTop: 4, textAlign: 'center' },
   loginCard: {
     borderRadius: RADIUS.lg, borderWidth: 1, borderColor: T.darkBorder, backgroundColor: T.darkSurface,
   },
@@ -229,22 +230,22 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(244,63,94,0.08)', flexDirection: 'row', alignItems: 'center',
     padding: SPACING.md, borderRadius: RADIUS.md, marginBottom: SPACING.xl, borderWidth: 1, borderColor: 'rgba(244,63,94,0.3)',
   },
-  errorText: { color: '#FCA5A5', flex: 1, ...TYPOGRAPHY.caption },
+  errorText: { color: '#BE123C', flex: 1, ...TYPOGRAPHY.caption },
   fieldGroup: { marginBottom: SPACING.lg },
   fieldGroupLast: { marginBottom: SPACING.xl },
   fieldLabel: { color: T.textSecondary, ...TYPOGRAPHY.label, marginBottom: SPACING.sm },
   inputRow: {
-    backgroundColor: T.darkBg, flexDirection: 'row', alignItems: 'center',
+    backgroundColor: T.darkBg, minHeight: 56, flexDirection: 'row', alignItems: 'center',
     borderRadius: RADIUS.md, borderWidth: 1, borderColor: T.darkBorder, height: BUTTON.primary.height, paddingLeft: SPACING.lg, paddingRight: SPACING.xs,
   },
   textInput: { flex: 1, color: T.text, ...TYPOGRAPHY.body },
-  eyeBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  eyeBtn: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   loginBtnWrapper: { marginBottom: SPACING.lg },
   loginBtn: {
     ...BUTTON.primary, backgroundColor: T.primaryDeep, alignItems: 'center', justifyContent: 'center', flexDirection: 'row',
   },
   loginBtnText: { color: 'white', ...TYPOGRAPHY.subheading },
-  forgotBtn: { alignItems: 'center', justifyContent: 'center', minHeight: 44 },
+  forgotBtn: { alignItems: 'center', justifyContent: 'center', minHeight: 48 },
   forgotText: { color: T.textSecondary, ...TYPOGRAPHY.caption, fontWeight: '600' },
   footerSection: { alignItems: 'center', marginTop: 40 },
   footerText: { color: T.textTertiary, ...TYPOGRAPHY.badge },

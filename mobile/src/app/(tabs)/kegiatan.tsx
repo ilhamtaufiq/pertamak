@@ -112,10 +112,11 @@ export default function KegiatanListTab() {
         onSuccess: () => {
           haptics.success();
           setShowExportModal(false);
+          showMessage('Ekspor selesai', 'Laporan siap disimpan atau dibagikan.');
         },
         onError: (error) => {
           haptics.error();
-          showMessage('Export Gagal', error.message);
+          showMessage('Ekspor gagal', error.message);
         },
       }
     );
@@ -142,7 +143,7 @@ export default function KegiatanListTab() {
           <TouchableOpacity
             onPress={resetFilters}
             accessibilityRole="button"
-            style={{ marginLeft: SPACING.sm, minHeight: 44, justifyContent: 'center', paddingHorizontal: SPACING.sm }}
+            style={{ marginLeft: SPACING.sm, minHeight: 48, justifyContent: 'center', paddingHorizontal: SPACING.sm }}
           >
             <Text style={{ color: T.rose, ...TYPOGRAPHY.badge }}>Hapus filter</Text>
           </TouchableOpacity>
@@ -176,7 +177,7 @@ export default function KegiatanListTab() {
               onPress={() => setSearchQuery('')}
               accessibilityRole="button"
               accessibilityLabel="Hapus pencarian"
-              style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
+              style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}
             >
               <X color={T.textTertiary} size={18} />
             </TouchableOpacity>
@@ -185,15 +186,15 @@ export default function KegiatanListTab() {
             onPress={() => setShowFilterModal(true)}
             accessibilityRole="button"
             accessibilityLabel="Filter periode"
-            style={{ height: 44, width: 44, backgroundColor: T.darkBg, borderRadius: RADIUS.md, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: T.darkBorder }}
+            style={{ height: 48, width: 48, backgroundColor: T.darkBg, borderRadius: RADIUS.md, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: T.darkBorder }}
           >
             <ListFilter color={T.primary} size={18} />
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => setShowExportModal(true)}
             accessibilityRole="button"
-            accessibilityLabel="Export laporan"
-            style={{ height: 44, width: 44, marginLeft: SPACING.sm, backgroundColor: T.darkBg, borderRadius: RADIUS.md, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: T.darkBorder }}
+            accessibilityLabel="Ekspor laporan"
+            style={{ height: 48, width: 48, marginLeft: SPACING.sm, backgroundColor: T.darkBg, borderRadius: RADIUS.md, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: T.darkBorder }}
           >
             <Download color={T.primary} size={18} />
           </TouchableOpacity>
@@ -211,7 +212,7 @@ export default function KegiatanListTab() {
 
   return (
     <View style={{ flex: 1, backgroundColor: T.darkBg }}>
-      <StatusBar barStyle="light-content" />
+      <StatusBar barStyle="dark-content" />
       <Stack.Screen options={{ headerShown: false }} />
 
       {isLoading ? (
@@ -276,7 +277,7 @@ export default function KegiatanListTab() {
                 onPress={() => setShowFilterModal(false)}
                 accessibilityRole="button"
                 accessibilityLabel="Tutup filter"
-                style={{ width: 44, height: 44, backgroundColor: T.darkBg, borderRadius: RADIUS.md, borderWidth: 1, borderColor: T.darkBorder, alignItems: 'center', justifyContent: 'center' }}
+                style={{ width: 48, height: 48, backgroundColor: T.darkBg, borderRadius: RADIUS.md, borderWidth: 1, borderColor: T.darkBorder, alignItems: 'center', justifyContent: 'center' }}
               >
                 <X color={T.text} size={20} />
               </TouchableOpacity>
@@ -297,7 +298,7 @@ export default function KegiatanListTab() {
                     accessibilityRole="button"
                     accessibilityState={{ selected: isActive }}
                     style={{
-                      minHeight: 44,
+                      minHeight: 48,
                       justifyContent: 'center',
                       paddingHorizontal: SPACING.lg,
                       borderRadius: RADIUS.md,
@@ -323,7 +324,7 @@ export default function KegiatanListTab() {
                     accessibilityRole="button"
                     accessibilityState={{ selected: isActive }}
                     style={{
-                      minHeight: 44,
+                      minHeight: 48,
                       justifyContent: 'center',
                       paddingHorizontal: SPACING.lg,
                       borderRadius: RADIUS.md,
@@ -370,15 +371,15 @@ export default function KegiatanListTab() {
           <View style={{ backgroundColor: T.darkSurface, borderTopLeftRadius: RADIUS.lg, borderTopRightRadius: RADIUS.lg, borderTopWidth: 1, borderColor: T.darkBorder, padding: SPACING.xxl, paddingBottom: 40 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: SPACING.xl }}>
               <View style={{ flex: 1 }}>
-                <Text style={{ color: T.text, ...TYPOGRAPHY.heading }}>Export laporan</Text>
+                <Text style={{ color: T.text, ...TYPOGRAPHY.heading }}>Ekspor laporan</Text>
                 <Text style={{ color: T.textSecondary, ...TYPOGRAPHY.caption, marginTop: 2 }}>Unduh kegiatan Anda untuk periode terpilih</Text>
               </View>
               <TouchableOpacity
                 disabled={exportMutation.isPending}
                 onPress={() => setShowExportModal(false)}
                 accessibilityRole="button"
-                accessibilityLabel="Tutup export"
-                style={{ width: 44, height: 44, backgroundColor: T.darkBg, borderRadius: RADIUS.md, borderWidth: 1, borderColor: T.darkBorder, alignItems: 'center', justifyContent: 'center' }}
+                accessibilityLabel="Tutup ekspor"
+                style={{ width: 48, height: 48, backgroundColor: T.darkBg, borderRadius: RADIUS.md, borderWidth: 1, borderColor: T.darkBorder, alignItems: 'center', justifyContent: 'center' }}
               >
                 <X color={T.text} size={20} />
               </TouchableOpacity>
@@ -430,7 +431,7 @@ export default function KegiatanListTab() {
             <TouchableOpacity
               disabled={exportMutation.isPending}
               onPress={handleExport}
-              style={{ flexDirection: 'row', justifyContent: 'center', backgroundColor: T.primaryDeep, opacity: exportMutation.isPending ? 0.7 : 1, height: 52, borderRadius: RADIUS.md, alignItems: 'center', ...SHADOWS.floating }}
+              style={{ flexDirection: 'row', justifyContent: 'center', backgroundColor: T.primaryDeep, opacity: exportMutation.isPending ? 0.7 : 1, height: 56, borderRadius: RADIUS.md, alignItems: 'center', ...SHADOWS.floating }}
             >
               {exportMutation.isPending ? (
                 <>
@@ -440,7 +441,7 @@ export default function KegiatanListTab() {
               ) : (
                 <>
                   <Download color="white" size={18} />
-                  <Text style={{ color: 'white', ...TYPOGRAPHY.bodySecondary, marginLeft: SPACING.sm }}>Export {exportFormat.toUpperCase()}</Text>
+                  <Text style={{ color: 'white', ...TYPOGRAPHY.bodySecondary, marginLeft: SPACING.sm }}>Buat ekspor {exportFormat.toUpperCase()}</Text>
                 </>
               )}
             </TouchableOpacity>

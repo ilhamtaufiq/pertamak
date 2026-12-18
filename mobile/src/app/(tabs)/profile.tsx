@@ -2,7 +2,10 @@ import React from 'react';
 import Head from 'expo-router/head';
 import { View, Text, ScrollView, TouchableOpacity, Image } from '../../tw';
 import { useAuthStore } from '../../stores/authStore';
-import { LogOut, User, Shield, Info, ChevronRight, RefreshCw, Heart, Mail, KeyRound } from 'lucide-react-native';
+import { LogOut, User, Shield, Info, ChevronRight, RefreshCw, Heart, Mail, KeyRound, IdCard, MessageCircle, Briefcase } from 'lucide-react-native';
+import { useQuery } from '@tanstack/react-query';
+import { api } from '../../lib/api';
+import { maskIdentifier } from '../../lib/format';
 import { useRouter } from 'expo-router';
 import { Alert, StatusBar, StyleSheet, ActivityIndicator } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -17,6 +20,14 @@ export default function ProfileTab() {
   const insets = useSafeAreaInsets();
   const [isCheckingUpdate, setIsCheckingUpdate] = React.useState(false);
   const roleLabel = user?.role === 'admin' ? 'Administrator' : 'Karyawan';
+  const { data: me } = useQuery({
+    queryKey: ['me'],
+    queryFn: async () => {
+      const res = await api.get<{ user: { karyawan?: { jabatan?: string; nip?: string; no_hp?: string } | null } }>('/me');
+      return res.data.user;
+    },
+  });
+  const karyawan = me?.karyawan;
 
   const handleLogout = async () => {
     const confirmed = await confirmAction({
@@ -58,7 +69,7 @@ export default function ProfileTab() {
       <Head>
         <title>Profil - Pertamak Hub</title>
       </Head>
-      <StatusBar barStyle="light-content" />
+      <StatusBar barStyle="dark-content" />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -81,6 +92,9 @@ export default function ProfileTab() {
           <Row icon={User} label="Nama lengkap" value={user?.name ?? '-'} onPress={() => router.push('/profile/edit')} />
           <Row icon={Mail} label="Email" value={user?.email ?? '-'} onPress={() => router.push('/profile/edit')} />
           <Row icon={Shield} label="Peran" value={roleLabel} />
+          {!!karyawan?.jabatan && <Row icon={Briefcase} label="Jabatan" value={karyawan.jabatan} />}
+          <Row icon={IdCard} label="NIP" value={maskIdentifier(karyawan?.nip)} onPress={() => router.push('/profile/edit')} />
+          <Row icon={MessageCircle} label="WhatsApp" value={maskIdentifier(karyawan?.no_hp)} onPress={() => router.push('/profile/edit')} />
           <Row icon={KeyRound} label="Kata sandi" value="Ubah kata sandi Anda" onPress={() => router.push('/profile/password')} last />
         </Group>
 
@@ -180,7 +194,7 @@ const styles = StyleSheet.create({
 
   logout: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACING.sm,
-    height: 52, borderRadius: RADIUS.md, borderWidth: 1, borderColor: T.darkBorder, marginTop: SPACING.sm,
+    height: 56, borderRadius: RADIUS.md, borderWidth: 1, borderColor: T.darkBorder, backgroundColor: T.darkSurface, marginTop: SPACING.sm,
   },
   logoutText: { color: T.rose, ...TYPOGRAPHY.bodySecondary },
 });

@@ -1,6 +1,6 @@
 import React, { memo } from 'react';
 import { View, Text, TouchableOpacity, Image } from '../../tw';
-import { COLORS, RADIUS, TYPOGRAPHY } from '../../tokens';
+import { COLORS, RADIUS, TYPOGRAPHY, SHADOWS } from '../../tokens';
 import { Kegiatan } from '../../types/kegiatan';
 import { haptics } from '../../services/haptics';
 import { MapPin, Calendar, ChevronRight, FileText, Image as ImageIcon } from 'lucide-react-native';
@@ -109,13 +109,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.darkBorder,
     backgroundColor: COLORS.darkSurface,
+    ...SHADOWS.card,
   },
   cardInner: { padding: 16 },
   contentRow: { flexDirection: 'row' },
   textContent: { flex: 1, paddingRight: 12 },
   metaRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 8 },
-  dayBadge: { marginRight: 10 },
-  dayText: { color: COLORS.textSecondary, ...TYPOGRAPHY.badge },
+  dayBadge: { marginRight: 10, backgroundColor: COLORS.greenSoft, paddingHorizontal: 8, paddingVertical: 2, borderRadius: RADIUS.sm },
+  dayText: { color: COLORS.green, ...TYPOGRAPHY.badge },
   dateRow: { flexDirection: 'row', alignItems: 'center' },
   dateText: { color: COLORS.textTertiary, fontSize: 12, fontWeight: '500' },
   title: { color: COLORS.text, fontWeight: '600', fontSize: 16, lineHeight: 22, marginBottom: 8 },

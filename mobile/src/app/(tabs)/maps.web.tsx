@@ -11,10 +11,10 @@ const CIANJUR_LAT = -6.8204;
 const CIANJUR_LON = 107.1403;
 
 const COLORS = {
-  primary: '#38BDF8',
+  primary: '#0284C7',
   primarySolid: '#0EA5E9',
-  darkBg: '#020617',
-  darkSurface: '#0F172A',
+  darkBg: '#F0F9FF',
+  darkSurface: '#FFFFFF',
 };
 
 export default function MapsWeb() {
@@ -39,16 +39,16 @@ export default function MapsWeb() {
                     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
                     <style>
                         body { margin: 0; padding: 0; }
-                        #map { height: 100vh; width: 100vw; background: #020617; }
-                        .leaflet-control-attribution { display: none; }
+                        #map { height: 100vh; width: 100vw; background: #F0F9FF; }
+                        .leaflet-control-attribution { background: rgba(255,255,255,0.88); color: #475569; font-size: 10px; }
                     </style>
                 </head>
                 <body>
                     <div id="map"></div>
                     <script>
                         var map = L.map('map', { zoomControl: false }).setView([${CIANJUR_LAT}, ${CIANJUR_LON}], 13);
-                        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-                            maxZoom: 20
+                        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+                            maxZoom: 20, attribution: '&copy; OpenStreetMap &copy; CARTO'
                         }).addTo(map);
                     </script>
                 </body>
@@ -60,7 +60,7 @@ export default function MapsWeb() {
 
       {/* Top Header Overlays */}
       <View pointerEvents="none" style={s.topOverlay}>
-        <LinearGradient colors={['rgba(2,6,23,0.9)', 'rgba(2,6,23,0.6)', 'transparent']} style={s.topGradient}>
+        <LinearGradient colors={['rgba(240,249,255,0.95)', 'rgba(240,249,255,0.75)', 'transparent']} style={s.topGradient}>
             <View pointerEvents="auto" style={s.topRow}>
                 <View>
                     <Text style={s.topLabel}>WEB PREVIEW MODE</Text>
@@ -74,7 +74,7 @@ export default function MapsWeb() {
             {/* Info Card (Moved up below Header) */}
             <View pointerEvents="auto" style={s.infoCardWrapper}>
               <Animated.View entering={FadeInDown.delay(200)}>
-                  <BlurView intensity={40} tint="dark" style={s.infoCard}>
+                  <BlurView intensity={40} tint="light" style={s.infoCard}>
                       <View style={s.infoCardContent}>
                           <View style={s.iconBox}>
                               <Globe color="white" size={32} />
@@ -106,7 +106,7 @@ const s = StyleSheet.create({
   topGradient: { flex: 1, paddingTop: 48, paddingHorizontal: 40 },
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 },
   topLabel: { color: COLORS.primary, fontWeight: '900', fontSize: 10, letterSpacing: 4, marginBottom: 8 },
-  topTitle: { color: 'white', fontSize: 32, fontWeight: '900', letterSpacing: -0.5 },
+  topTitle: { color: '#0F172A', fontSize: 32, fontWeight: '900', letterSpacing: -0.5 },
   platformBadge: { 
     backgroundColor: 'rgba(14,165,233,0.1)', paddingHorizontal: 16, paddingVertical: 8, 
     borderRadius: 20, borderWidth: 1, borderColor: 'rgba(14,165,233,0.2)' 
@@ -116,8 +116,8 @@ const s = StyleSheet.create({
   // Info card section (now under header)
   infoCardWrapper: { width: '100%', maxWidth: 640 },
   infoCard: {
-    backgroundColor: 'rgba(2,6,23,0.5)', borderRadius: 32,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)',
+    backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: 32,
+    borderWidth: 1, borderColor: '#E2E8F0',
     padding: 24, flexDirection: 'row', alignItems: 'center',
     shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 20, elevation: 10,
   },
@@ -128,7 +128,7 @@ const s = StyleSheet.create({
     shadowColor: COLORS.primarySolid, shadowOpacity: 0.4, shadowRadius: 15, elevation: 8,
   },
   textContent: { flex: 1 },
-  infoLabel: { color: 'rgba(255,255,255,0.5)', fontWeight: '900', fontSize: 10, letterSpacing: 2, marginBottom: 6 },
-  infoTitle: { color: 'white', fontWeight: '900', fontSize: 20, letterSpacing: -0.5 },
-  infoDesc: { color: '#94A3B8', fontSize: 14, fontWeight: '500', marginTop: 4 },
+  infoLabel: { color: '#64748B', fontWeight: '900', fontSize: 10, letterSpacing: 2, marginBottom: 6 },
+  infoTitle: { color: '#0F172A', fontWeight: '900', fontSize: 20, letterSpacing: -0.5 },
+  infoDesc: { color: '#475569', fontSize: 14, fontWeight: '500', marginTop: 4 },
 });

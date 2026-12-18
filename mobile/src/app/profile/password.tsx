@@ -44,7 +44,7 @@ export default function ChangePasswordScreen() {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" />
+      <StatusBar barStyle="dark-content" />
       <Stack.Screen options={{ headerShown: false }} />
       <ScreenHeader title="Ubah kata sandi" />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">

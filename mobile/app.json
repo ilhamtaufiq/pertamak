@@ -24,7 +24,7 @@
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#020617"
+      "backgroundColor": "#F0F9FF"
     },
     "ios": {
       "supportsTablet": true,
@@ -33,7 +33,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#020617"
+        "backgroundColor": "#F0F9FF"
       },
       "package": "com.pertamak.mobile",
       "edgeToEdgeEnabled": true,
@@ -53,7 +53,7 @@
       "manifest": {
         "display": "standalone",
         "themeColor": "#0EA5E9",
-        "backgroundColor": "#020617",
+        "backgroundColor": "#F0F9FF",
         "lang": "id-ID",
         "categories": [
           "business",
