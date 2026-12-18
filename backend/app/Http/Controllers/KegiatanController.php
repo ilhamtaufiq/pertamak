@@ -14,6 +14,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use PhpOffice\PhpWord\PhpWord;
+use PhpOffice\PhpWord\Settings;
 use PhpOffice\PhpWord\IOFactory;
 use PhpOffice\PhpWord\SimpleType\Jc;
 use PhpOffice\PhpWord\Style\Table;
@@ -49,10 +50,21 @@ class KegiatanController extends Controller
             ->orderBy('tanggal', 'asc')
             ->get();
 
+        // Escaping XML PhpWord mati secara default: teks berisi & atau <
+        // (termasuk header Hari/Tanggal & Waktu) tertulis mentah dan membuat
+        // document.xml tidak valid. Aktifkan supaya semua teks ter-escape.
+        Settings::setOutputEscapingEnabled(true);
+
         $phpWord = new PhpWord();
-        
+
+        // Warna font eksplisit hitam: tanpa ini warna otomatis bisa tampil
+        // putih mengikuti tema gelap aplikasi pembaca DOCX.
+        $phpWord->setDefaultFontColor('000000');
+        $fontHitam = ['color' => '000000'];
+        $fontHitamBold = ['bold' => true, 'color' => '000000'];
+
         // Define styles
-        $phpWord->addTitleStyle(1, ['bold' => true, 'size' => 16], ['alignment' => Jc::CENTER]);
+        $phpWord->addTitleStyle(1, ['bold' => true, 'size' => 16, 'color' => '000000'], ['alignment' => Jc::CENTER]);
         $phpWord->addTableStyle('KegiatanTable', [
             'borderSize' => 6,
             'borderColor' => '000000',
@@ -73,11 +85,11 @@ class KegiatanController extends Controller
         $section->addTitle('LAPORAN KEGIATAN', 1);
         
         if ($periode = $this->periodeLabel($filters)) {
-            $section->addText("Periode: $periode", ['bold' => true], ['alignment' => Jc::CENTER]);
+            $section->addText("Periode: $periode", $fontHitamBold, ['alignment' => Jc::CENTER]);
         }
 
         if ($exportUser = $this->exportUser($filters)) {
-            $section->addText("Nama: {$exportUser->name}", ['bold' => true], ['alignment' => Jc::CENTER]);
+            $section->addText("Nama: {$exportUser->name}", $fontHitamBold, ['alignment' => Jc::CENTER]);
         }
 
         $section->addTextBreak(1);
@@ -86,11 +98,11 @@ class KegiatanController extends Controller
 
         // Header
         $table->addRow();
-        $table->addCell(500, ['bgColor' => 'EEEEEE'])->addText('No', ['bold' => true], ['alignment' => Jc::CENTER]);
-        $table->addCell(2000, ['bgColor' => 'EEEEEE'])->addText('Hari/Tanggal & Waktu', ['bold' => true], ['alignment' => Jc::CENTER]);
-        $table->addCell(1800, ['bgColor' => 'EEEEEE'])->addText('Lokasi', ['bold' => true], ['alignment' => Jc::CENTER]);
-        $table->addCell(3300, ['bgColor' => 'EEEEEE'])->addText('Uraian Kegiatan', ['bold' => true], ['alignment' => Jc::CENTER]);
-        $table->addCell(2700, ['bgColor' => 'EEEEEE'])->addText('Dokumentasi', ['bold' => true], ['alignment' => Jc::CENTER]);
+        $table->addCell(500, ['bgColor' => 'EEEEEE'])->addText('No', $fontHitamBold, ['alignment' => Jc::CENTER]);
+        $table->addCell(2000, ['bgColor' => 'EEEEEE'])->addText('Hari/Tanggal & Waktu', $fontHitamBold, ['alignment' => Jc::CENTER]);
+        $table->addCell(1800, ['bgColor' => 'EEEEEE'])->addText('Lokasi', $fontHitamBold, ['alignment' => Jc::CENTER]);
+        $table->addCell(3300, ['bgColor' => 'EEEEEE'])->addText('Uraian Kegiatan', $fontHitamBold, ['alignment' => Jc::CENTER]);
+        $table->addCell(2700, ['bgColor' => 'EEEEEE'])->addText('Dokumentasi', $fontHitamBold, ['alignment' => Jc::CENTER]);
 
         // Same per-export photo cap as the PDF, so memory stays bounded for large periods
         $limit = (int) config('kegiatan.pdf_max_images', 150);
@@ -99,10 +111,10 @@ class KegiatanController extends Controller
 
         foreach ($kegiatans as $index => $kegiatan) {
             $table->addRow();
-            $table->addCell(500)->addText($index + 1, null, ['alignment' => Jc::CENTER]);
-            $table->addCell(2000)->addText($this->exportTanggal($kegiatan));
-            $table->addCell(1800)->addText($kegiatan->lokasi);
-            $table->addCell(3300)->addText($kegiatan->uraian_kegiatan);
+            $table->addCell(500)->addText($index + 1, $fontHitam, ['alignment' => Jc::CENTER]);
+            $table->addCell(2000)->addText($this->exportTanggal($kegiatan), $fontHitam);
+            $table->addCell(1800)->addText($kegiatan->lokasi, $fontHitam);
+            $table->addCell(3300)->addText($kegiatan->uraian_kegiatan, $fontHitam);
             
             $docCell = $table->addCell(2700);
             foreach ($kegiatan->media as $media) {

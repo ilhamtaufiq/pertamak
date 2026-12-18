@@ -32,9 +32,16 @@ export function KegiatanGroupedPrintView({ data, month, year }: KegiatanGroupedP
         <div className="bg-white text-black font-serif" id="print-area">
             <style>
                 {`
+
+                /* Ekspor/cetak selalu terang: tema gelap sistem tidak boleh membuat teks putih. */
+                :root { color-scheme: light; }
+                #print-area, #print-area * { color: #000 !important; }
+                #print-area { background: #fff !important; color-scheme: light; }
+                #print-area th { background-color: #f3f4f6 !important; }
+                #print-area .text-gray-500, #print-area .text-gray-400 { color: #374151 !important; }
                 @media print {
                     @page { size: landscape; margin: 1cm; }
-                    body { background: white; }
+                    body { background: #fff !important; color: #000 !important; color-scheme: light; }
                     .page-break { page-break-after: always; }
                     .print-section { padding: 0 !important; margin: 0 !important; }
                 }

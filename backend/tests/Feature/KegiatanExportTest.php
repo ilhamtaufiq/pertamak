@@ -114,7 +114,7 @@ class KegiatanExportTest extends TestCase
         }
 
         Kegiatan::where('uraian_kegiatan', 'Survey Budi Maret')
-            ->update(['created_at' => '2026-03-02 02:41:00']);
+            ->update(['created_at' => '2026-03-02 02:41:00', 'uraian_kegiatan' => 'Pembersihan & penataan <taman>']);
 
         Sanctum::actingAs($this->karyawan);
 
@@ -124,10 +124,19 @@ class KegiatanExportTest extends TestCase
         $zip = new \ZipArchive();
         $zip->open($response->baseResponse->getFile()->getRealPath());
         $documentXml = $zip->getFromName('word/document.xml');
+        $stylesXml = $zip->getFromName('word/styles.xml');
         $zip->close();
+        $this->assertStringContainsString('000000', $stylesXml);
 
         $this->assertStringContainsString('Hari/Tanggal &amp; Waktu', $documentXml);
         $this->assertStringContainsString('Senin, 2 Maret 2026, 09.41 WIB', $documentXml);
+        // Warna font eksplisit hitam, bukan otomatis yang bisa tampil putih
+        // mengikuti tema gelap pembaca DOCX.
+        $this->assertStringContainsString('w:val="000000"', $documentXml);
+        $this->assertStringNotContainsString('w:val="FFFFFF"', $documentXml);
+        // Teks pengguna ber-& dan < harus ter-escape, bukan mentah merusak XML.
+        $this->assertStringContainsString('Pembersihan &amp; penataan &lt;taman&gt;', $documentXml);
+        $this->assertStringNotContainsString('Pembersihan & penataan', $documentXml);
     }
 
     public function test_docx_export_works_for_karyawan(): void
