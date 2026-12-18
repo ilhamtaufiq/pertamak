@@ -80,14 +80,14 @@ const styles = StyleSheet.create({
   },
   title: { color: T.text, ...TYPOGRAPHY.subheading },
   iconBtn: {
-    width: 44, height: 44, alignItems: 'center', justifyContent: 'center',
+    width: 48, height: 48, alignItems: 'center', justifyContent: 'center',
     borderRadius: RADIUS.md, borderWidth: 1, borderColor: T.darkBorder, backgroundColor: T.darkSurface,
   },
-  spacer: { width: 44, height: 44 },
+  spacer: { width: 48, height: 48 },
   field: { marginBottom: SPACING.lg },
   label: { color: T.textSecondary, ...TYPOGRAPHY.caption, marginBottom: SPACING.xs },
   input: {
-    height: BUTTON.primary.height - 8, borderRadius: RADIUS.md, borderWidth: 1, borderColor: T.darkBorder,
+    height: 56, borderRadius: RADIUS.md, borderWidth: 1, borderColor: T.darkBorder,
     backgroundColor: T.darkSurface, color: T.text, paddingHorizontal: SPACING.lg, ...TYPOGRAPHY.bodySecondary,
   },
   inputError: { borderColor: T.rose },

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Tabs, useRouter, Redirect } from 'expo-router';
-import { Home, ClipboardList, User, Plus, FolderOpen } from 'lucide-react-native';
+import { Home, ClipboardList, User, Plus, FolderOpen, Map as MapIcon } from 'lucide-react-native';
 import { View, TouchableOpacity } from '@/tw';
 import { COLORS, RADIUS, SPACING } from '@/tokens';
 import { useAuthStore } from '../../stores/authStore';
@@ -84,8 +84,8 @@ export default function TabLayout() {
             <View
               style={{
                 marginTop: -20,
-                width: 52,
-                height: 52,
+                width: 56,
+                height: 56,
                 borderRadius: RADIUS.lg,
                 backgroundColor: COLORS.primaryDeep,
                 alignItems: 'center',
@@ -120,17 +120,18 @@ export default function TabLayout() {
       />
 
       <Tabs.Screen
-        name="profile"
+        name="maps"
         options={{
-          title: 'Profil',
-          tabBarIcon: iconFor(User),
+          title: 'Peta',
+          tabBarIcon: iconFor(MapIcon),
         }}
       />
 
       <Tabs.Screen
-        name="maps"
+        name="profile"
         options={{
-          href: null,
+          title: 'Profil',
+          tabBarIcon: iconFor(User),
         }}
       />
     </Tabs>

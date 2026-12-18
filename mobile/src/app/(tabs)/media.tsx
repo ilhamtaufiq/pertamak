@@ -125,7 +125,7 @@ export default function MediaTab() {
 
    return (
       <View style={styles.container}>
-         <StatusBar barStyle="light-content" />
+         <StatusBar barStyle="dark-content" />
 
          <ScrollView
             style={styles.scroll}
@@ -469,7 +469,7 @@ const styles = StyleSheet.create({
    headerSubtitle: { color: COLORS.textSecondary, ...TYPOGRAPHY.caption, marginBottom: SPACING.xs },
    headerTitle: { color: COLORS.text, ...TYPOGRAPHY.title },
    headerActionBtn: {
-      backgroundColor: COLORS.darkSurface, width: 44, height: 44, borderRadius: RADIUS.md,
+      backgroundColor: COLORS.darkSurface, width: 48, height: 48, borderRadius: RADIUS.md,
       borderWidth: 1, borderColor: COLORS.darkBorder, alignItems: 'center', justifyContent: 'center',
    },
    toolbarContainer: { paddingHorizontal: SPACING.xxl, marginBottom: SPACING.xxl },
@@ -486,7 +486,7 @@ const styles = StyleSheet.create({
    },
    breadcrumbWrapper: { marginBottom: SPACING.xxl },
    breadcrumbPill: {
-      flexDirection: 'row', alignItems: 'center', minHeight: 44, paddingHorizontal: SPACING.lg,
+      flexDirection: 'row', alignItems: 'center', minHeight: 48, paddingHorizontal: SPACING.lg,
       borderRadius: RADIUS.sm, backgroundColor: COLORS.darkSurface, borderWidth: 1, borderColor: COLORS.darkBorder,
       marginRight: SPACING.sm,
    },
@@ -505,7 +505,7 @@ const styles = StyleSheet.create({
    progressFill: { height: '100%', backgroundColor: COLORS.primary },
    statsFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
    statsStatusText: { color: COLORS.textSecondary, ...TYPOGRAPHY.caption },
-   statsActionLink: { minWidth: 44, minHeight: 44, paddingHorizontal: SPACING.md, alignItems: 'center', justifyContent: 'center' },
+   statsActionLink: { minWidth: 48, minHeight: 48, paddingHorizontal: SPACING.md, alignItems: 'center', justifyContent: 'center' },
    statsActionText: { color: COLORS.primary, ...TYPOGRAPHY.badge },
    sectionTitle: { color: COLORS.textSecondary, ...TYPOGRAPHY.sectionLabel, marginBottom: SPACING.md },
    folderGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
@@ -541,7 +541,7 @@ const styles = StyleSheet.create({
       borderTopLeftRadius: RADIUS.lg, borderTopRightRadius: RADIUS.lg, borderTopWidth: 1, borderColor: COLORS.darkBorder,
    },
    drawerHead: { flexDirection: 'row', alignItems: 'center', marginBottom: SPACING.xl },
-   drawerIcon: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginRight: SPACING.md },
+   drawerIcon: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', marginRight: SPACING.md },
    drawerSubtitle: { color: COLORS.textSecondary, ...TYPOGRAPHY.caption, marginBottom: SPACING.xs },
    drawerName: { color: COLORS.text, ...TYPOGRAPHY.subheading },
    deleteBtn: {
@@ -580,7 +580,7 @@ const styles = StyleSheet.create({
    previewModal: { flex: 1 },
    previewHeader: { position: 'absolute', top: 60, right: SPACING.lg, zIndex: 10 },
    previewCloseBtn: {
-      width: 44, height: 44, borderRadius: RADIUS.md, backgroundColor: COLORS.darkSurface,
+      width: 48, height: 48, borderRadius: RADIUS.md, backgroundColor: COLORS.darkSurface,
       borderWidth: 1, borderColor: COLORS.darkBorder, alignItems: 'center', justifyContent: 'center',
    },
    previewFullImage: { width: '100%', height: '90%', marginTop: 80 },

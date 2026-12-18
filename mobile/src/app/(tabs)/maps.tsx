@@ -30,9 +30,9 @@ const LEAFLET_HTML = `
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <style>
-        body { margin: 0; padding: 0; background-color: #020617; }
+        body { margin: 0; padding: 0; background-color: #F0F9FF; }
         #map { height: 100vh; width: 100vw; }
-        .leaflet-control-attribution { display: none; }
+        .leaflet-control-attribution { background: rgba(255,255,255,0.88); color: #475569; font-size: 10px; margin-bottom: 208px; }
         .user-marker {
             width: 20px; height: 20px;
             background-color: #0EA5E9;
@@ -57,8 +57,8 @@ const LEAFLET_HTML = `
     <script>
         var map = L.map('map', { zoomControl: false }).setView([${CIANJUR_LAT}, ${CIANJUR_LON}], 13);
         
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-            maxZoom: 20
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+            maxZoom: 20, attribution: '&copy; OpenStreetMap &copy; CARTO'
         }).addTo(map);
 
         var marker = L.divIcon({
@@ -94,7 +94,7 @@ const LEAFLET_HTML = `
                             var initial = u.name ? u.name.charAt(0).toUpperCase() : '?';
                             var teamIcon = L.divIcon({
                                 className: 'custom-div-icon',
-                                html: '<div style="width:28px;height:28px;background-color:#10B981;border:2px solid white;border-radius:50%;display:flex;align-items:center;justify-content:center;"><span style="color:white;font-size:12px;font-weight:bold;font-family:sans-serif;">' + initial + '</span></div>',
+                                html: '<div style="width:28px;height:28px;background-color:#16A34A;border:2px solid white;border-radius:50%;display:flex;align-items:center;justify-content:center;"><span style="color:white;font-size:12px;font-weight:bold;font-family:sans-serif;">' + initial + '</span></div>',
                                 iconSize: [28, 28],
                                 iconAnchor: [14, 14]
                             });
@@ -353,14 +353,14 @@ const s = StyleSheet.create({
   topBar: {
     position: 'absolute', top: 0, left: 0, right: 0, zIndex: 10,
     paddingTop: 64, paddingBottom: SPACING.lg, paddingHorizontal: SPACING.xl,
-    backgroundColor: 'rgba(2,6,23,0.85)',
+    backgroundColor: 'rgba(255,255,255,0.92)',
     borderBottomWidth: 1, borderBottomColor: COLORS.darkBorder,
   },
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   topLabel: { color: COLORS.textSecondary, ...TYPOGRAPHY.caption, marginBottom: 2 },
-  topTitle: { color: 'white', ...TYPOGRAPHY.title, fontSize: 24, lineHeight: 30 },
+  topTitle: { color: COLORS.text, ...TYPOGRAPHY.title, fontSize: 24, lineHeight: 30 },
   recenterBtn: {
-    width: 44, height: 44, alignItems: 'center', justifyContent: 'center',
+    width: 48, height: 48, alignItems: 'center', justifyContent: 'center',
     backgroundColor: COLORS.darkSurface, borderRadius: RADIUS.md,
     borderWidth: 1, borderColor: COLORS.darkBorder,
   },
@@ -368,7 +368,7 @@ const s = StyleSheet.create({
   // Side controls
   sideControls: { position: 'absolute', top: 152, right: SPACING.lg, gap: SPACING.sm, zIndex: 10 },
   mapControlBtn: {
-    width: 44, height: 44, borderRadius: RADIUS.md,
+    width: 48, height: 48, borderRadius: RADIUS.md,
     backgroundColor: COLORS.darkSurface, alignItems: 'center', justifyContent: 'center',
     borderWidth: 1, borderColor: COLORS.darkBorder,
   },
@@ -385,7 +385,7 @@ const s = StyleSheet.create({
   trackingIcon: { width: 32, alignItems: 'center', justifyContent: 'center', marginRight: SPACING.md },
   trackingAddrBox: { flex: 1, maxWidth: 200 },
   trackingLabel: { color: COLORS.textSecondary, ...TYPOGRAPHY.caption, marginBottom: 2 },
-  trackingAddr: { color: 'white', ...TYPOGRAPHY.subheading },
+  trackingAddr: { color: COLORS.text, ...TYPOGRAPHY.subheading },
   statusPill: { paddingHorizontal: SPACING.md, paddingVertical: 4, borderRadius: RADIUS.sm, borderWidth: 1, marginLeft: SPACING.sm },
   statusActive: { backgroundColor: COLORS.darkBg, borderColor: 'rgba(16,185,129,0.4)' },
   statusIdle: { backgroundColor: COLORS.darkBg, borderColor: COLORS.darkBorder },
@@ -398,11 +398,11 @@ const s = StyleSheet.create({
   metricItem: { flexDirection: 'row', alignItems: 'center' },
   metricText: { marginLeft: SPACING.sm },
   metricLabel: { color: COLORS.textSecondary, ...TYPOGRAPHY.caption },
-  metricValue: { color: 'white', ...TYPOGRAPHY.bodySecondary },
+  metricValue: { color: COLORS.text, ...TYPOGRAPHY.bodySecondary },
 
   // Track button
   trackBtn: {
-    height: 52, borderRadius: RADIUS.md, alignItems: 'center', justifyContent: 'center', flexDirection: 'row',
+    height: 56, borderRadius: RADIUS.md, alignItems: 'center', justifyContent: 'center', flexDirection: 'row',
   },
   trackBtnText: { color: 'white', ...TYPOGRAPHY.subheading, marginRight: SPACING.sm },
 });

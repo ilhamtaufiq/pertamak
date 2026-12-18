@@ -215,7 +215,7 @@ export default function CreateKegiatanScreen() {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" />
+      <StatusBar barStyle="dark-content" />
       <Stack.Screen options={{ headerShown: false }} />
 
       {/* Header */}
@@ -474,12 +474,12 @@ const styles = StyleSheet.create({
   },
   headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   backBtn: {
-    width: 44, height: 44, borderRadius: RADIUS.md,
+    width: 48, height: 48, borderRadius: RADIUS.md,
     backgroundColor: COLORS.darkSurface, borderWidth: 1, borderColor: COLORS.darkBorder,
     alignItems: 'center', justifyContent: 'center',
   },
   headerCenter: { alignItems: 'center' },
-  headerSpacer: { width: 44 },
+  headerSpacer: { width: 48 },
   headerLabel: { color: COLORS.textSecondary, ...TYPOGRAPHY.caption, marginBottom: SPACING.xs },
   headerTitle: { color: COLORS.text, ...TYPOGRAPHY.subheading },
   pillWrapper: { paddingTop: SPACING.lg, paddingHorizontal: SPACING.xxl },
@@ -497,7 +497,7 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.lg, borderWidth: 1, borderColor: COLORS.darkBorder,
   },
   gpsRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', marginBottom: SPACING.sm },
-  iconTapTarget: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  iconTapTarget: { minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   fieldError: { color: COLORS.rose, ...TYPOGRAPHY.caption, marginTop: SPACING.sm },
   locationInputRow: {
     flexDirection: 'row', alignItems: 'center', backgroundColor: COLORS.darkBg,
@@ -510,7 +510,7 @@ const styles = StyleSheet.create({
     borderColor: COLORS.darkBorder, overflow: 'hidden',
   },
   suggestionItem: {
-    minHeight: 44, paddingHorizontal: SPACING.lg, paddingVertical: SPACING.md,
+    minHeight: 48, paddingHorizontal: SPACING.lg, paddingVertical: SPACING.md,
     borderBottomWidth: 1, borderBottomColor: COLORS.darkBorder, flexDirection: 'row', alignItems: 'center',
   },
   suggestionText: { flex: 1, color: COLORS.text, ...TYPOGRAPHY.bodySecondary },
@@ -567,7 +567,7 @@ const styles = StyleSheet.create({
   previewModal: { flex: 1, justifyContent: 'center' },
   previewHeader: { position: 'absolute', top: 40, right: SPACING.lg, zIndex: 10 },
   previewCloseBtn: {
-    width: 44, height: 44, borderRadius: RADIUS.md, backgroundColor: COLORS.darkSurface,
+    width: 48, height: 48, borderRadius: RADIUS.md, backgroundColor: COLORS.darkSurface,
     borderWidth: 1, borderColor: COLORS.darkBorder, alignItems: 'center', justifyContent: 'center',
   },
   previewImage: { width: '100%', height: '80%' },

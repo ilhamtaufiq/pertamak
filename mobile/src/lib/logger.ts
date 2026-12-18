@@ -7,7 +7,8 @@ const LOG_LEVELS: Record<LogLevel, number> = {
   error: 3,
 };
 
-const currentLevel: LogLevel = (process?.env?.NODE_ENV as LogLevel) === 'production' ? 'info' : 'debug';
+const nodeEnv = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.NODE_ENV;
+const currentLevel: LogLevel = nodeEnv === 'production' ? 'info' : 'debug';
 
 function shouldLog(level: LogLevel): boolean {
   return LOG_LEVELS[level] >= LOG_LEVELS[currentLevel];

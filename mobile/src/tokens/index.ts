@@ -2,8 +2,8 @@
  * Design Tokens — Pertamak Mobile
  * Single source of truth for typography, buttons, colors, spacing, radii, elevation.
  *
- * Principles: flat surfaces, 1px borders instead of shadows, one accent colour
- * (primary) reserved for actions and active states, sentence case by default.
+ * Principles: light surfaces matching the Pertamak web redesign: sky blue primary,
+ * park green secondary accent, large-radius cards, soft shadows, sentence case.
  *
  * Usage:
  *   import { TYPOGRAPHY, BUTTON, COLORS, RADIUS, SHADOWS } from '../tokens';
@@ -13,36 +13,41 @@
  */
 
 export const COLORS = {
-  /** Accent for icons, links and active tab on dark surfaces */
-  primary: '#38BDF8',
+  /** Accent for icons, links and active tab on light surfaces */
+  primary: '#0284C7',
   /** Brand sky blue */
   primarySolid: '#0EA5E9',
   /** Filled action backgrounds — white label on this passes WCAG AA */
   primaryDeep: '#0284C7',
-  darkBg: '#020617',
+  darkBg: '#F0F9FF',
   /** Cards, sheets, modals */
-  darkSurface: '#0F172A',
+  darkSurface: '#FFFFFF',
   /** Alias kept for existing call sites: cards are solid, not translucent */
-  darkCard: '#0F172A',
+  darkCard: '#FFFFFF',
   /** Solid 1px hairline */
-  darkBorder: '#1E293B',
-  emerald: '#10B981',
-  rose: '#F43F5E',
-  amber: '#F59E0B',
-  text: '#FFFFFF',
-  /** Body and meta text. Not dimmer than this on dark surfaces. */
-  textSecondary: '#94A3B8',
-  /** Tertiary meta and placeholder text (still >= 4.5:1 on darkBg) */
+  darkBorder: '#E2E8F0',
+  emerald: '#16A34A',
+  /** Park green secondary accent, same as the web redesign */
+  green: '#16A34A',
+  greenSoft: '#DCFCE7',
+  skySoft: '#E0F2FE',
+  amberSoft: '#FEF3C7',
+  rose: '#E11D48',
+  amber: '#D97706',
+  text: '#0F172A',
+  /** Body and meta text on light surfaces. */
+  textSecondary: '#475569',
+  /** Tertiary meta and placeholder text */
   textTertiary: '#64748B',
   /** Decorative / disabled only. Never for readable text. */
-  textInactive: '#475569',
+  textInactive: '#94A3B8',
 } as const;
 
-/** Radius scale: 8 (chips), 12 (buttons, inputs), 16 (cards, sheets). */
+/** Radius scale: 10 (chips), 14 (buttons, inputs), 20 (cards, sheets). */
 export const RADIUS = {
-  sm: 8,
-  md: 12,
-  lg: 16,
+  sm: 10,
+  md: 14,
+  lg: 20,
 } as const;
 
 export const TYPOGRAPHY = {
@@ -69,12 +74,12 @@ export const TYPOGRAPHY = {
 } as const;
 
 export const BUTTON = {
-  /** Main action — 52 tall, 12 radius */
-  primary: { height: 52, borderRadius: RADIUS.md, fontSize: 16, fontWeight: '600' as const },
-  secondary: { height: 48, borderRadius: RADIUS.md, fontSize: 15, fontWeight: '600' as const },
-  ghost: { height: 44, borderRadius: RADIUS.md, fontSize: 15, fontWeight: '600' as const },
-  /** Compact control — 44 minimum touch target */
-  pill: { height: 44, borderRadius: RADIUS.md, fontSize: 14, fontWeight: '600' as const },
+  /** Main action — 56 tall, large radius */
+  primary: { height: 56, borderRadius: RADIUS.md, fontSize: 16, fontWeight: '600' as const },
+  secondary: { height: 52, borderRadius: RADIUS.md, fontSize: 15, fontWeight: '600' as const },
+  ghost: { height: 48, borderRadius: RADIUS.md, fontSize: 15, fontWeight: '600' as const },
+  /** Compact control — 48 minimum touch target */
+  pill: { height: 48, borderRadius: RADIUS.md, fontSize: 14, fontWeight: '600' as const },
 } as const;
 
 export const SPACING = {
@@ -87,5 +92,6 @@ export const SPACING = {
  */
 export const SHADOWS = {
   none: {},
-  floating: { boxShadow: '0px 6px 16px rgba(0,0,0,0.25)', elevation: 6 },
+  floating: { boxShadow: '0px 6px 16px rgba(2,132,199,0.18)', elevation: 6 },
+  card: { boxShadow: '0px 2px 10px rgba(15,23,42,0.06)', elevation: 2 },
 } as const;

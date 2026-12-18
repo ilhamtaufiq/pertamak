@@ -10,6 +10,7 @@ import { shareKegiatanPhoto } from '../../services/share';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TYPOGRAPHY, BUTTON, COLORS as T, RADIUS, SPACING } from '../../tokens';
 import { toSecureMediaUrl } from '../../lib/mediaUrl';
+import { formatTanggalJam } from '../../lib/format';
 
 const DANGER = '#E11D48';
 // Keeps photos from stretching too wide on tablets and desktop web
@@ -88,7 +89,7 @@ export default function KegiatanDetailScreen() {
   if (isLoading) {
     return (
       <View style={styles.centered}>
-        <StatusBar barStyle="light-content" />
+        <StatusBar barStyle="dark-content" />
         <Stack.Screen options={{ headerShown: false }} />
         {header}
         <View style={styles.centered}>
@@ -101,7 +102,7 @@ export default function KegiatanDetailScreen() {
   if (error || !kegiatan) {
     return (
       <View style={styles.centered}>
-        <StatusBar barStyle="light-content" />
+        <StatusBar barStyle="dark-content" />
         <Stack.Screen options={{ headerShown: false }} />
         {header}
         <View style={styles.errorBox}>
@@ -117,12 +118,12 @@ export default function KegiatanDetailScreen() {
   }
 
   const photos = kegiatan.media ?? [];
-  const tanggal = new Date(kegiatan.tanggal).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+  const tanggal = formatTanggalJam(kegiatan.tanggal, kegiatan.created_at);
   const hasCoords = kegiatan.latitude != null && kegiatan.longitude != null;
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" />
+      <StatusBar barStyle="dark-content" />
       <Stack.Screen options={{ headerShown: false }} />
       {header}
 
@@ -320,10 +321,10 @@ const styles = StyleSheet.create({
   headerTitle: { color: T.text, ...TYPOGRAPHY.subheading },
   headerActions: { flexDirection: 'row', gap: SPACING.sm },
   iconBtn: {
-    width: 44, height: 44, alignItems: 'center', justifyContent: 'center',
+    width: 48, height: 48, alignItems: 'center', justifyContent: 'center',
     borderRadius: RADIUS.md, borderWidth: 1, borderColor: T.darkBorder, backgroundColor: T.darkSurface,
   },
-  iconSpacer: { width: 44, height: 44 },
+  iconSpacer: { width: 48, height: 48 },
 
   galleryWrap: { marginBottom: SPACING.xl },
   galleryContent: { paddingHorizontal: SPACING.xl },
@@ -339,7 +340,7 @@ const styles = StyleSheet.create({
   section: { paddingHorizontal: SPACING.xl, marginBottom: SPACING.xl },
   meta: { color: T.textSecondary, ...TYPOGRAPHY.caption, marginBottom: SPACING.xs },
   headline: { color: T.text, ...TYPOGRAPHY.title, marginBottom: SPACING.md },
-  body: { color: '#CBD5E1', ...TYPOGRAPHY.body },
+  body: { color: T.textSecondary, ...TYPOGRAPHY.body },
 
   rows: {
     marginHorizontal: SPACING.xl, borderTopWidth: 1, borderBottomWidth: 1, borderColor: T.darkBorder,
@@ -374,7 +375,7 @@ const styles = StyleSheet.create({
 
   previewOverlay: { flex: 1, backgroundColor: 'rgba(2,6,23,0.97)', justifyContent: 'center' },
   previewClose: {
-    position: 'absolute', right: SPACING.lg, zIndex: 10, width: 44, height: 44,
+    position: 'absolute', right: SPACING.lg, zIndex: 10, width: 48, height: 48,
     alignItems: 'center', justifyContent: 'center', borderRadius: RADIUS.md, backgroundColor: T.darkSurface,
   },
   previewImage: { width: '100%', height: '85%' },

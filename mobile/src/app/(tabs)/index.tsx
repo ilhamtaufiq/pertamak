@@ -6,13 +6,15 @@ import { Stack, useRouter } from 'expo-router';
 import { useKegiatan } from '../../hooks/useKegiatan';
 import { KegiatanCard } from '../../components/features/KegiatanCard';
 import { RefreshControl, StatusBar, StyleSheet } from 'react-native';
-import { Plus, ListTodo, Map as MapIcon, FolderOpen, ArrowRight } from 'lucide-react-native';
+import { Plus, ListTodo, Map as MapIcon, FolderOpen, ArrowRight, CalendarDays, Download, TriangleAlert } from 'lucide-react-native';
+import { useJadwalPiket, mondayOfWeek, isoDate } from '../../hooks/useJadwalPiket';
 import { TYPOGRAPHY, COLORS as T, RADIUS, SPACING } from '../../tokens';
 
 const QUICK_ACTIONS = [
   { icon: ListTodo, label: 'Jurnal', route: '/(tabs)/kegiatan' },
-  { icon: MapIcon, label: 'Peta', route: '/(tabs)/maps' },
   { icon: FolderOpen, label: 'Media', route: '/(tabs)/media' },
+  { icon: MapIcon, label: 'Peta', route: '/(tabs)/maps' },
+  { icon: Download, label: 'Ekspor', route: '/(tabs)/kegiatan' },
 ] as const;
 
 export default function HomeTab() {
@@ -25,6 +27,12 @@ export default function HomeTab() {
   }, [refetch]);
 
   const recentKegiatan = (kegiatan?.pages.flatMap(page => page.data) || []).slice(0, 5);
+  const { data: jadwalPiket } = useJadwalPiket();
+  const monday = mondayOfWeek();
+  const weekIso = Array.from({ length: 7 }, (_, i) => isoDate(new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i)));
+  const piketWeek = (jadwalPiket ?? []).filter((j) => weekIso.includes(String(j.tanggal).slice(0, 10)));
+  const emptyPiketDays = weekIso.filter((iso) => !piketWeek.some((j) => String(j.tanggal).slice(0, 10) === iso)).length;
+  const piketToday = piketWeek.filter((j) => String(j.tanggal).slice(0, 10) === isoDate(new Date()));
   const today = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   const firstName = user?.name?.split(' ')[0] ?? '';
 
@@ -34,7 +42,7 @@ export default function HomeTab() {
         <title>Beranda - Pertamak</title>
         <meta name="description" content="Beranda aplikasi Pertamak - monitoring kegiatan lapangan" />
       </Head>
-      <StatusBar barStyle="light-content" />
+      <StatusBar barStyle="dark-content" />
       <Stack.Screen options={{ headerShown: false }} />
 
       <ScrollView
@@ -92,6 +100,33 @@ export default function HomeTab() {
             </TouchableOpacity>
           ))}
         </View>
+
+        {/* Jadwal piket minggu ini (read-only) */}
+        <TouchableOpacity
+          onPress={() => router.push('/jadwal-piket')}
+          style={styles.piketCard}
+          accessibilityRole="button"
+          accessibilityLabel="Lihat jadwal piket minggu ini"
+        >
+          <View style={styles.piketIcon}>
+            <CalendarDays color={T.green} size={22} />
+          </View>
+          <View style={styles.primaryText}>
+            <Text style={styles.piketTitle}>Jadwal piket minggu ini</Text>
+            <Text style={styles.piketHint}>
+              {piketToday.length > 0
+                ? `Hari ini: ${piketToday.map((j) => j.karyawan?.nama ?? 'Petugas piket').join(', ')}`
+                : 'Hari ini belum ada petugas piket terjadwal'}
+            </Text>
+            {emptyPiketDays > 0 && (
+              <View style={styles.piketAlert}>
+                <TriangleAlert color={T.amber} size={14} />
+                <Text style={styles.piketAlertText}>{emptyPiketDays} hari minggu ini belum ada petugas</Text>
+              </View>
+            )}
+          </View>
+          <ArrowRight color={T.textSecondary} size={20} />
+        </TouchableOpacity>
 
         {/* Recent */}
         <View style={styles.sectionHeader}>
@@ -152,18 +187,18 @@ const styles = StyleSheet.create({
   primaryTitle: { color: 'white', ...TYPOGRAPHY.subheading },
   primaryHint: { color: 'rgba(255,255,255,0.8)', ...TYPOGRAPHY.caption, marginTop: 2 },
 
-  quickRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: SPACING.xxxl },
+  quickRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: SPACING.xl },
   quickItem: {
     flex: 1, alignItems: 'center', marginHorizontal: 4, paddingVertical: SPACING.lg,
     borderRadius: RADIUS.lg, borderWidth: 1, borderColor: T.darkBorder, backgroundColor: T.darkSurface,
-    minHeight: 44,
+    minHeight: 72,
   },
   quickIcon: { marginBottom: SPACING.sm },
   quickLabel: { color: T.text, ...TYPOGRAPHY.caption, fontWeight: '600' },
 
   sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: SPACING.md },
   sectionTitle: { color: T.text, ...TYPOGRAPHY.heading },
-  seeAll: { minHeight: 44, justifyContent: 'center' },
+  seeAll: { minHeight: 48, justifyContent: 'center' },
   seeAllText: { color: T.primary, ...TYPOGRAPHY.bodySecondary },
 
   loadingBox: { paddingVertical: 64, alignItems: 'center' },
@@ -173,4 +208,16 @@ const styles = StyleSheet.create({
   },
   emptyTitle: { color: T.text, ...TYPOGRAPHY.bodySecondary },
   emptyHint: { color: T.textSecondary, ...TYPOGRAPHY.caption, marginTop: SPACING.xs, textAlign: 'center' },
+  piketCard: {
+    flexDirection: 'row', alignItems: 'center', padding: SPACING.lg, borderRadius: RADIUS.lg,
+    borderWidth: 1, borderColor: T.darkBorder, backgroundColor: T.darkSurface, marginBottom: SPACING.xxxl, minHeight: 72,
+  },
+  piketIcon: {
+    width: 48, height: 48, borderRadius: RADIUS.md, backgroundColor: T.greenSoft,
+    alignItems: 'center', justifyContent: 'center', marginRight: SPACING.md,
+  },
+  piketTitle: { color: T.text, ...TYPOGRAPHY.subheading },
+  piketHint: { color: T.textSecondary, ...TYPOGRAPHY.caption, marginTop: 2 },
+  piketAlert: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: SPACING.sm },
+  piketAlertText: { color: T.amber, ...TYPOGRAPHY.caption, fontWeight: '600' },
 });

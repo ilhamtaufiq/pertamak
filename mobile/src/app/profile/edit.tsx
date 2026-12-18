@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, ScrollView, Text } from '../../tw';
 import { Stack, useRouter } from 'expo-router';
 import { Alert, StatusBar, StyleSheet } from 'react-native';
@@ -12,6 +12,17 @@ export default function EditProfileScreen() {
   const { user, updateUser } = useAuthStore();
   const [name, setName] = useState(user?.name ?? '');
   const [email, setEmail] = useState(user?.email ?? '');
+  const [nip, setNip] = useState('');
+  const [noHp, setNoHp] = useState('');
+
+  useEffect(() => {
+    api.get<{ user: { karyawan?: { nip?: string; no_hp?: string } | null } }>('/me')
+      .then((res) => {
+        setNip(res.data.user.karyawan?.nip ?? '');
+        setNoHp(res.data.user.karyawan?.no_hp ?? '');
+      })
+      .catch(() => {});
+  }, []);
   const [errors, setErrors] = useState<{ name?: string; email?: string }>({});
   const [saving, setSaving] = useState(false);
 
@@ -27,6 +38,8 @@ export default function EditProfileScreen() {
       const res = await api.patch<{ user: { name: string; email: string } }>('/me', {
         name: name.trim(),
         email: email.trim(),
+        nip: nip.trim() || null,
+        no_hp: noHp.trim() || null,
       });
       await updateUser({ name: res.data.user.name, email: res.data.user.email });
       Alert.alert('Profil tersimpan', 'Perubahan profil Anda sudah disimpan.', [
@@ -41,7 +54,7 @@ export default function EditProfileScreen() {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" />
+      <StatusBar barStyle="dark-content" />
       <Stack.Screen options={{ headerShown: false }} />
       <ScreenHeader title="Ubah profil" />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
@@ -55,7 +68,9 @@ export default function EditProfileScreen() {
           autoCapitalize="none"
           autoComplete="email"
         />
-        <Text style={styles.hint}>Peran dan kata sandi diatur dari menu Ubah kata sandi.</Text>
+        <Field label="NIP" value={nip} onChangeText={setNip} placeholder="Nomor induk pegawai" autoComplete="off" />
+        <Field label="Nomor WhatsApp" value={noHp} onChangeText={setNoHp} placeholder="08xxxxxxxxxx" autoComplete="off" />
+        <Text style={styles.hint}>NIP dan WhatsApp ditampilkan tersamar di halaman Profil. Jabatan dan peran diatur admin; kata sandi dari menu Ubah kata sandi.</Text>
         <PrimaryButton label={saving ? 'Menyimpan...' : 'Simpan perubahan'} onPress={save} disabled={saving} />
       </ScrollView>
     </View>
