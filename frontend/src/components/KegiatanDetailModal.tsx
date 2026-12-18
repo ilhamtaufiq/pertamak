@@ -10,10 +10,9 @@ import {
     Trash2,
     Image as ImageIcon
 } from 'lucide-react';
-import { format } from 'date-fns';
-import { id } from 'date-fns/locale';
 import { Button } from './ui';
 import type { Kegiatan } from '../types/kegiatan';
+import { formatTanggalJamKegiatan } from '../lib/tanggal';
 
 interface KegiatanDetailModalProps {
     isOpen: boolean;
@@ -71,7 +70,7 @@ export function KegiatanDetailModal({
         ? `https://www.google.com/maps/search/?api=1&query=${kegiatan.latitude},${kegiatan.longitude}`
         : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(kegiatan.lokasi)}`;
 
-    const formattedDate = format(new Date(kegiatan.tanggal), 'EEEE, d MMMM yyyy', { locale: id });
+    const formattedDate = formatTanggalJamKegiatan(kegiatan.tanggal, kegiatan.created_at, { denganHari: true });
 
     return (
         <>
@@ -212,7 +211,7 @@ export function KegiatanDetailModal({
                                     <Calendar className="w-5 h-5" />
                                 </div>
                                 <div>
-                                    <p className="text-sm text-muted-foreground mb-1">Tanggal</p>
+                                    <p className="text-sm text-muted-foreground mb-1">Tanggal &amp; Waktu</p>
                                     <p className="font-medium capitalize">{formattedDate}</p>
                                 </div>
                             </div>
