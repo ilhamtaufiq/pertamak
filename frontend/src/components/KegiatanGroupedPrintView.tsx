@@ -1,7 +1,7 @@
 import { format, parseISO } from 'date-fns';
 import { id } from 'date-fns/locale';
 import type { Kegiatan } from '../types/kegiatan';
-import { formatTanggalJamKegiatan } from '../lib/tanggal';
+import { formatTanggalJamKegiatan, formatRentangWaktu } from '../lib/tanggal';
 
 interface KegiatanGroupedPrintViewProps {
     data: Kegiatan[];
@@ -52,11 +52,12 @@ export function KegiatanGroupedPrintView({ data, month, year }: KegiatanGroupedP
                 .header { text-align: center; margin-bottom: 30px; }
                 .header h1 { font-size: 18px; font-weight: bold; margin: 0; padding: 0; text-transform: uppercase; line-height: 1.5; }
                 .no-col { width: 35px; text-align: center; }
-                .date-col { width: 115px; text-align: center; }
-                .petugas-col { width: 120px; }
-                .location-col { width: 130px; }
+                .date-col { width: 105px; text-align: center; }
+                .range-col { width: 95px; text-align: center; }
+                .petugas-col { width: 105px; }
+                .location-col { width: 115px; }
                 .content-col { width: auto; }
-                .image-col { width: 180px; }
+                .image-col { width: 155px; }
                 .doc-image { width: 100%; max-height: 120px; object-fit: cover; margin-bottom: 5px; border: 1px solid #ddd; }
                 `}
             </style>
@@ -88,6 +89,7 @@ export function KegiatanGroupedPrintView({ data, month, year }: KegiatanGroupedP
                                     <tr>
                                         <th className="no-col">NO</th>
                                         <th className="date-col">HARI/TANGGAL & WAKTU</th>
+                                        <th className="range-col">MULAI - SELESAI</th>
                                         <th className="petugas-col">PETUGAS</th>
                                         <th className="location-col">LOKASI</th>
                                         <th className="content-col">URAIAN KEGIATAN</th>
@@ -101,6 +103,9 @@ export function KegiatanGroupedPrintView({ data, month, year }: KegiatanGroupedP
                                             <td className="date-col text-center">
                                                 {k.hari},<br />
                                                 {formatTanggalJamKegiatan(k.tanggal, k.created_at)}
+                                            </td>
+                                            <td className="range-col text-center">
+                                                {formatRentangWaktu(k.waktu_mulai, k.waktu_selesai)}
                                             </td>
                                             <td className="petugas-col font-medium">
                                                 {k.user?.karyawan?.nama || k.user?.name || 'Unknown'}

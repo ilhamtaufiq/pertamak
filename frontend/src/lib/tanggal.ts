@@ -34,3 +34,74 @@ export function formatTanggalJamKegiatan(
 
     return `${tanggalText}, ${jam} WIB`;
 }
+
+function jamWib(value: string): string | null {
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return null;
+    return d
+        .toLocaleTimeString('id-ID', {
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false,
+            timeZone: 'Asia/Jakarta',
+        })
+        .replace(':', '.');
+}
+
+function tanggalWib(value: string): string | null {
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return null;
+    return d.toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+}
+
+/** Waktu mulai/selesai lengkap, contoh "Jumat, 18 Desember 2026, 07.30 WIB". */
+export function formatWaktuKegiatan(value?: string | null): string {
+    if (!value) return '-';
+    const d = new Date(value);
+    const jam = jamWib(value);
+    if (Number.isNaN(d.getTime()) || !jam) return '-';
+    const tanggal = d.toLocaleDateString('id-ID', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'Asia/Jakarta',
+    });
+    return `${tanggal}, ${jam} WIB`;
+}
+
+/**
+ * Rentang ringkas untuk daftar dan kolom ekspor "Mulai - Selesai".
+ * Contoh "07.30 - 09.15 WIB"; beda hari tanggalnya ikut tampil.
+ */
+export function formatRentangWaktu(mulai?: string | null, selesai?: string | null): string {
+    if (!mulai || !selesai) return '-';
+    const jamMulai = jamWib(mulai);
+    const jamSelesai = jamWib(selesai);
+    if (!jamMulai || !jamSelesai) return '-';
+    if (tanggalWib(mulai) === tanggalWib(selesai)) {
+        return `${jamMulai} - ${jamSelesai} WIB`;
+    }
+    const tgl = (v: string) =>
+        new Date(v).toLocaleDateString('id-ID', {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric',
+            timeZone: 'Asia/Jakarta',
+        });
+    return `${tgl(mulai)} ${jamMulai} - ${tgl(selesai)} ${jamSelesai} WIB`;
+}
+
+/** Nilai API (ISO UTC) ke nilai input datetime-local waktu Jakarta. */
+export function keDatetimeLocal(value?: string | null): string {
+    if (!value) return '';
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return '';
+    const jakarta = new Date(d.getTime() + 7 * 60 * 60 * 1000);
+    return jakarta.toISOString().slice(0, 16);
+}
+
+/** Nilai datetime-local dianggap waktu Jakarta, dikirim sebagai ISO UTC. */
+export function dariDatetimeLocal(value: string): string {
+    return new Date(`${value}:00+07:00`).toISOString();
+}

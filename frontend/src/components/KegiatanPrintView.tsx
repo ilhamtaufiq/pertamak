@@ -1,7 +1,7 @@
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
 import type { Kegiatan } from '../types/kegiatan';
-import { formatTanggalJamKegiatan } from '../lib/tanggal';
+import { formatTanggalJamKegiatan, formatRentangWaktu } from '../lib/tanggal';
 
 interface KegiatanPrintViewProps {
     data: Kegiatan[];
@@ -41,10 +41,11 @@ export function KegiatanPrintView({ data, month, year, userInfo }: KegiatanPrint
                 .header { text-align: center; margin-bottom: 25px; }
                 .header h1 { font-size: 16px; font-weight: bold; margin: 0; padding: 0; text-transform: uppercase; line-height: 1.4; }
                 .no-col { width: 35px; text-align: center; }
-                .date-col { width: 115px; text-align: center; }
-                .location-col { width: 130px; }
+                .date-col { width: 105px; text-align: center; }
+                .range-col { width: 95px; text-align: center; }
+                .location-col { width: 110px; }
                 .content-col { width: auto; }
-                .image-col { width: 180px; }
+                .image-col { width: 150px; }
                 .doc-image { width: 100%; max-height: 120px; object-fit: cover; margin-bottom: 5px; border: 1px solid #ddd; }
                 `}
             </style>
@@ -62,6 +63,7 @@ export function KegiatanPrintView({ data, month, year, userInfo }: KegiatanPrint
                     <tr>
                         <th className="no-col">NO</th>
                         <th className="date-col">HARI/TANGGAL & WAKTU</th>
+                        <th className="range-col">MULAI - SELESAI</th>
                         <th className="location-col">LOKASI</th>
                         <th className="content-col">URAIAN KEGIATAN</th>
                         <th className="image-col">DOKUMENTASI</th>
@@ -74,6 +76,9 @@ export function KegiatanPrintView({ data, month, year, userInfo }: KegiatanPrint
                             <td className="date-col text-center">
                                 {k.hari},<br />
                                 {formatTanggalJamKegiatan(k.tanggal, k.created_at)}
+                            </td>
+                            <td className="range-col text-center">
+                                {formatRentangWaktu(k.waktu_mulai, k.waktu_selesai)}
                             </td>
                             <td className="location-col">
                                 <ul className="list-disc ml-4">

@@ -98,11 +98,12 @@ class KegiatanController extends Controller
 
         // Header
         $table->addRow();
-        $table->addCell(500, ['bgColor' => 'EEEEEE'])->addText('No', $fontHitamBold, ['alignment' => Jc::CENTER]);
-        $table->addCell(2000, ['bgColor' => 'EEEEEE'])->addText('Hari/Tanggal & Waktu', $fontHitamBold, ['alignment' => Jc::CENTER]);
-        $table->addCell(1800, ['bgColor' => 'EEEEEE'])->addText('Lokasi', $fontHitamBold, ['alignment' => Jc::CENTER]);
-        $table->addCell(3300, ['bgColor' => 'EEEEEE'])->addText('Uraian Kegiatan', $fontHitamBold, ['alignment' => Jc::CENTER]);
-        $table->addCell(2700, ['bgColor' => 'EEEEEE'])->addText('Dokumentasi', $fontHitamBold, ['alignment' => Jc::CENTER]);
+        $table->addCell(400, ['bgColor' => 'EEEEEE'])->addText('No', $fontHitamBold, ['alignment' => Jc::CENTER]);
+        $table->addCell(1750, ['bgColor' => 'EEEEEE'])->addText('Hari/Tanggal & Waktu', $fontHitamBold, ['alignment' => Jc::CENTER]);
+        $table->addCell(1650, ['bgColor' => 'EEEEEE'])->addText('Mulai - Selesai', $fontHitamBold, ['alignment' => Jc::CENTER]);
+        $table->addCell(1450, ['bgColor' => 'EEEEEE'])->addText('Lokasi', $fontHitamBold, ['alignment' => Jc::CENTER]);
+        $table->addCell(2600, ['bgColor' => 'EEEEEE'])->addText('Uraian Kegiatan', $fontHitamBold, ['alignment' => Jc::CENTER]);
+        $table->addCell(2250, ['bgColor' => 'EEEEEE'])->addText('Dokumentasi', $fontHitamBold, ['alignment' => Jc::CENTER]);
 
         // Same per-export photo cap as the PDF, so memory stays bounded for large periods
         $limit = (int) config('kegiatan.pdf_max_images', 150);
@@ -111,12 +112,13 @@ class KegiatanController extends Controller
 
         foreach ($kegiatans as $index => $kegiatan) {
             $table->addRow();
-            $table->addCell(500)->addText($index + 1, $fontHitam, ['alignment' => Jc::CENTER]);
-            $table->addCell(2000)->addText($this->exportTanggal($kegiatan), $fontHitam);
-            $table->addCell(1800)->addText($kegiatan->lokasi, $fontHitam);
-            $table->addCell(3300)->addText($kegiatan->uraian_kegiatan, $fontHitam);
-            
-            $docCell = $table->addCell(2700);
+            $table->addCell(400)->addText($index + 1, $fontHitam, ['alignment' => Jc::CENTER]);
+            $table->addCell(1750)->addText($this->exportTanggal($kegiatan), $fontHitam);
+            $table->addCell(1650)->addText($this->exportRentangWaktu($kegiatan), $fontHitam, ['alignment' => Jc::CENTER]);
+            $table->addCell(1450)->addText($kegiatan->lokasi, $fontHitam);
+            $table->addCell(2600)->addText($kegiatan->uraian_kegiatan, $fontHitam);
+
+            $docCell = $table->addCell(2250);
             foreach ($kegiatan->media as $media) {
                 if ($embedded >= $limit) {
                     $skipped++;
@@ -134,7 +136,7 @@ class KegiatanController extends Controller
                     try {
                         $embedded++;
                         $docCell->addImage($imagePath, [
-                            'width' => 120,
+                            'width' => 105,
                             'height' => 120,
                             'marginTop' => 5,
                             'marginBottom' => 5,
@@ -202,6 +204,7 @@ class KegiatanController extends Controller
 
             return [
                 'tanggal' => $this->exportTanggal($kegiatan),
+                'rentang_waktu' => $this->exportRentangWaktu($kegiatan),
                 'lokasi' => $kegiatan->lokasi,
                 'uraian' => $kegiatan->uraian_kegiatan,
                 'images' => $images,
@@ -279,6 +282,65 @@ class KegiatanController extends Controller
     }
 
     /**
+     * Kolom terpisah "Mulai - Selesai" pada ekspor, format ringkas WIB.
+     * Beda hari tanggalnya ikut tampil; kosong tampil tanda strip.
+     * Nilai tersimpan UTC, dikonversi sekali ke Asia/Jakarta.
+     */
+    private function exportRentangWaktu(Kegiatan $kegiatan): string
+    {
+        if (!$kegiatan->waktu_mulai || !$kegiatan->waktu_selesai) {
+            return '-';
+        }
+
+        $mulai = $kegiatan->waktu_mulai->copy()->setTimezone('Asia/Jakarta');
+        $selesai = $kegiatan->waktu_selesai->copy()->setTimezone('Asia/Jakarta');
+
+        if ($mulai->isSameDay($selesai)) {
+            return $mulai->format('H.i') . ' - ' . $selesai->format('H.i') . ' WIB';
+        }
+
+        return $mulai->locale('id')->translatedFormat('j M Y H.i')
+            . ' - ' . $selesai->locale('id')->translatedFormat('j M Y H.i') . ' WIB';
+    }
+
+    /**
+     * Aturan waktu mulai/selesai: keduanya opsional demi data lama, tetapi
+     * harus diisi berpasangan dan selesai tidak boleh sebelum mulai.
+     */
+    private function waktuRules(): array
+    {
+        return [
+            'waktu_mulai' => 'nullable|date|required_with:waktu_selesai',
+            'waktu_selesai' => 'nullable|date|required_with:waktu_mulai|after_or_equal:waktu_mulai',
+        ];
+    }
+
+    private function waktuMessages(): array
+    {
+        return [
+            'waktu_mulai.required_with' => 'Waktu mulai wajib diisi bila waktu selesai diisi.',
+            'waktu_selesai.required_with' => 'Waktu selesai wajib diisi bila waktu mulai diisi.',
+            'waktu_selesai.after_or_equal' => 'Waktu selesai harus sesudah atau sama dengan waktu mulai.',
+            'waktu_mulai.date' => 'Format waktu mulai tidak valid.',
+            'waktu_selesai.date' => 'Format waktu selesai tidak valid.',
+        ];
+    }
+
+    /** Normalisasi ke UTC untuk penyimpanan, konsisten dengan created_at. */
+    private function normalisasiWaktu(array $validated): array
+    {
+        foreach (['waktu_mulai', 'waktu_selesai'] as $field) {
+            if (array_key_exists($field, $validated)) {
+                $validated[$field] = $validated[$field]
+                    ? Carbon::parse($validated[$field])->setTimezone('UTC')
+                    : null;
+            }
+        }
+
+        return $validated;
+    }
+
+    /**
      * Human readable period for export headers, e.g. "Maret 2026" or "2026".
      */
     private function periodeLabel(array $filters): ?string
@@ -333,7 +395,7 @@ class KegiatanController extends Controller
      */
     public function store(Request $request): JsonResponse
     {
-        $validated = $request->validate([
+        $validated = $request->validate(array_merge([
             'tanggal' => 'required|date',
             'lokasi' => 'required|string|max:255',
             'latitude' => 'nullable|numeric|between:-90,90',
@@ -341,10 +403,11 @@ class KegiatanController extends Controller
             'uraian_kegiatan' => 'required|string',
             'dokumentasi' => 'required|array|min:1',
             'dokumentasi.*' => 'image|mimes:jpeg,png,jpg,gif|max:51200',
-        ], [
+        ], $this->waktuRules()), array_merge([
             'dokumentasi.required' => 'Foto dokumentasi wajib diisi, tambahkan minimal 1 foto.',
             'dokumentasi.min' => 'Foto dokumentasi wajib diisi, tambahkan minimal 1 foto.',
-        ]);
+        ], $this->waktuMessages()));
+        $validated = $this->normalisasiWaktu($validated);
 
         // Auto-generate hari from tanggal
         $tanggal = Carbon::parse($validated['tanggal']);
@@ -366,6 +429,8 @@ class KegiatanController extends Controller
             'latitude' => $validated['latitude'] ?? null,
             'longitude' => $validated['longitude'] ?? null,
             'uraian_kegiatan' => $validated['uraian_kegiatan'],
+            'waktu_mulai' => $validated['waktu_mulai'] ?? null,
+            'waktu_selesai' => $validated['waktu_selesai'] ?? null,
         ]);
 
         // Handle multiple dokumentasi uploads
@@ -405,7 +470,7 @@ class KegiatanController extends Controller
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
-        $validated = $request->validate([
+        $validated = $request->validate(array_merge([
             'tanggal' => 'sometimes|required|date',
             'lokasi' => 'sometimes|required|string|max:255',
             'latitude' => 'nullable|numeric|between:-90,90',
@@ -415,7 +480,8 @@ class KegiatanController extends Controller
             'dokumentasi.*' => 'image|mimes:jpeg,png,jpg,gif|max:51200',
             'delete_dokumentasi' => 'nullable|array',
             'delete_dokumentasi.*' => 'integer',
-        ]);
+        ], $this->waktuRules()), $this->waktuMessages());
+        $validated = $this->normalisasiWaktu($validated);
 
         // Foto dokumentasi wajib: foto existing yang tidak dihapus dan foto
         // baru yang diupload dihitung bersama, hasil akhir minimal 1 foto.

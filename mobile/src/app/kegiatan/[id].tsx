@@ -3,14 +3,14 @@ import { View, Text, Image, TouchableOpacity, ActivityIndicator } from '../../tw
 import { ScrollView, Modal, Alert, StatusBar, StyleSheet, Linking, useWindowDimensions } from 'react-native';
 import { useLocalSearchParams, Stack, useRouter } from 'expo-router';
 import { useKegiatanById, useDeleteKegiatan } from '../../hooks/useKegiatan';
-import { ChevronLeft, Trash2, Pencil, ShieldAlert, MapPin, Map as MapIcon, X, User, Share2 } from 'lucide-react-native';
+import { ChevronLeft, Trash2, Pencil, ShieldAlert, MapPin, Map as MapIcon, X, User, Share2, Clock } from 'lucide-react-native';
 import { haptics } from '../../services/haptics';
 import { confirmAction } from '../../services/dialogs';
 import { shareKegiatanPhoto } from '../../services/share';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TYPOGRAPHY, BUTTON, COLORS as T, RADIUS, SPACING } from '../../tokens';
 import { toSecureMediaUrl } from '../../lib/mediaUrl';
-import { formatTanggalJam } from '../../lib/format';
+import { formatTanggalJam, formatWaktuKegiatan } from '../../lib/format';
 
 const DANGER = '#E11D48';
 // Keeps photos from stretching too wide on tablets and desktop web
@@ -174,6 +174,8 @@ export default function KegiatanDetailScreen() {
 
         {/* Details as label-value rows */}
         <View style={styles.rows}>
+          <Row icon={Clock} label="Mulai" value={formatWaktuKegiatan(kegiatan.waktu_mulai)} />
+          <Row icon={Clock} label="Selesai" value={formatWaktuKegiatan(kegiatan.waktu_selesai)} last={!kegiatan.user?.name && !hasCoords} />
           {kegiatan.user?.name && (
             <Row
               icon={User}

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { KeyboardAvoidingView, Platform, Alert, Dimensions, Modal, TextInput as RNTextInput, StatusBar, StyleSheet, Keyboard, ScrollView as RNScrollView } from 'react-native';
 import { View, Text, TouchableOpacity, Image, ActivityIndicator } from '../../tw';
 import { Stack, useRouter, useLocalSearchParams } from 'expo-router';
-import { Camera, MapPin, Calendar, X, Plus, ChevronLeft, Map as MapIcon, Send, RefreshCcw, FileText } from 'lucide-react-native';
+import { Camera, MapPin, Calendar, Clock, X, Plus, Minus, ChevronLeft, ChevronRight, Map as MapIcon, Send, RefreshCcw, FileText } from 'lucide-react-native';
 import * as Location from 'expo-location';
 import * as ImagePicker from 'expo-image-picker';
 import { useCreateKegiatan, useUpdateKegiatan, useKegiatanById } from '../../hooks/useKegiatan';
@@ -14,6 +14,7 @@ import { format } from 'date-fns';
 import { id as localeId } from 'date-fns/locale';
 import { TYPOGRAPHY, BUTTON, COLORS, RADIUS, SPACING } from '../../tokens';
 import { toSecureMediaUrl } from '../../lib/mediaUrl';
+import { formatWaktuKegiatan } from '../../lib/format';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -47,12 +48,18 @@ export default function CreateKegiatanScreen() {
   const [latitude, setLatitude] = useState<number | null>(null);
   const [longitude, setLongitude] = useState<number | null>(null);
   const [uraian, setUraian] = useState('');
+  const [waktuMulai, setWaktuMulai] = useState<Date | null>(null);
+  const [waktuSelesai, setWaktuSelesai] = useState<Date | null>(null);
+  const [pickerTarget, setPickerTarget] = useState<'mulai' | 'selesai' | null>(null);
+  const [draftTanggal, setDraftTanggal] = useState('');
+  const [draftJam, setDraftJam] = useState('07');
+  const [draftMenit, setDraftMenit] = useState('30');
   const [images, setImages] = useState<any[]>([]);
 
   const [isLocating, setIsLocating] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
-  const [errors, setErrors] = useState<{ lokasi?: string; uraian?: string; foto?: string }>({});
+  const [errors, setErrors] = useState<{ lokasi?: string; uraian?: string; foto?: string; waktu?: string }>({});
   const submittingRef = useRef(false);
   const scrollRef = useRef<RNScrollView>(null);
   const uraianSectionY = useRef(0);
@@ -65,6 +72,8 @@ export default function CreateKegiatanScreen() {
       setLatitude(existingData.latitude || null);
       setLongitude(existingData.longitude || null);
       setUraian(existingData.uraian_kegiatan || '');
+      setWaktuMulai(existingData.waktu_mulai ? new Date(existingData.waktu_mulai) : null);
+      setWaktuSelesai(existingData.waktu_selesai ? new Date(existingData.waktu_selesai) : null);
 
       if (existingData.media && existingData.media.length > 0) {
         setImages(existingData.media.map(m => ({
@@ -155,14 +164,67 @@ export default function CreateKegiatanScreen() {
     }
   };
 
+
+  const bukaPicker = (target: 'mulai' | 'selesai') => {
+    const dasar = (target === 'mulai' ? waktuMulai : waktuSelesai)
+      ?? waktuMulai
+      ?? new Date(`${tanggal}T07:30:00+07:00`);
+    const jakarta = new Date(dasar.getTime() + 7 * 60 * 60 * 1000);
+    setDraftTanggal(jakarta.toISOString().slice(0, 10));
+    setDraftJam(jakarta.toISOString().slice(11, 13));
+    setDraftMenit(jakarta.toISOString().slice(14, 16));
+    setPickerTarget(target);
+  };
+
+  const geserDraftHari = (delta: number) => {
+    const d = new Date(`${draftTanggal}T00:00:00Z`);
+    if (Number.isNaN(d.getTime())) return;
+    d.setUTCDate(d.getUTCDate() + delta);
+    setDraftTanggal(d.toISOString().slice(0, 10));
+  };
+
+  const geserDraftJam = (field: 'jam' | 'menit', delta: number) => {
+    if (field === 'jam') {
+      const v = ((parseInt(draftJam || '0', 10) + delta) % 24 + 24) % 24;
+      setDraftJam(String(v).padStart(2, '0'));
+    } else {
+      const v = ((parseInt(draftMenit || '0', 10) + delta) % 60 + 60) % 60;
+      setDraftMenit(String(v).padStart(2, '0'));
+    }
+  };
+
+  const terapkanPicker = () => {
+    const jam = parseInt(draftJam, 10);
+    const menit = parseInt(draftMenit, 10);
+    const dipilih = new Date(`${draftTanggal}T${String(jam).padStart(2, '0')}:${String(menit).padStart(2, '0')}:00+07:00`);
+    if (!pickerTarget || Number.isNaN(dipilih.getTime()) || jam > 23 || menit > 59) {
+      Alert.alert('Waktu tidak valid', 'Periksa tanggal, jam, dan menit yang dipilih.');
+      return;
+    }
+    if (pickerTarget === 'mulai') {
+      setWaktuMulai(dipilih);
+      if (!waktuSelesai) setWaktuSelesai(new Date(dipilih.getTime() + 60 * 60 * 1000));
+    } else {
+      setWaktuSelesai(dipilih);
+      if (!waktuMulai) setWaktuMulai(new Date(dipilih.getTime() - 60 * 60 * 1000));
+    }
+    setErrors(prev => ({ ...prev, waktu: undefined }));
+    setPickerTarget(null);
+  };
+
   const handleSubmit = async () => {
     if (submittingRef.current) return;
-    const nextErrors: { lokasi?: string; uraian?: string; foto?: string } = {};
+    const nextErrors: { lokasi?: string; uraian?: string; foto?: string; waktu?: string } = {};
     if (!lokasi.trim()) nextErrors.lokasi = 'Lokasi wajib diisi.';
     if (!uraian.trim()) nextErrors.uraian = 'Uraian kegiatan wajib diisi.';
     if (images.length < 1) nextErrors.foto = 'Foto dokumentasi wajib diisi, tambahkan minimal 1 foto.';
+    if ((waktuMulai && !waktuSelesai) || (!waktuMulai && waktuSelesai)) {
+      nextErrors.waktu = 'Waktu mulai dan selesai harus diisi berpasangan, atau dikosongkan keduanya.';
+    } else if (waktuMulai && waktuSelesai && waktuSelesai < waktuMulai) {
+      nextErrors.waktu = 'Waktu selesai harus sesudah atau sama dengan waktu mulai.';
+    }
     setErrors(nextErrors);
-    if (nextErrors.lokasi || nextErrors.uraian || nextErrors.foto) {
+    if (nextErrors.lokasi || nextErrors.uraian || nextErrors.foto || nextErrors.waktu) {
       if (nextErrors.lokasi) {
         // Lokasi sits at the top, so jump back to it.
         scrollRef.current?.scrollTo({ y: 0, animated: true });
@@ -182,6 +244,8 @@ export default function CreateKegiatanScreen() {
       if (latitude) formData.append('latitude', latitude.toString());
       if (longitude) formData.append('longitude', longitude.toString());
       formData.append('uraian_kegiatan', uraian);
+      formData.append('waktu_mulai', waktuMulai ? waktuMulai.toISOString() : '');
+      formData.append('waktu_selesai', waktuSelesai ? waktuSelesai.toISOString() : '');
 
       images.forEach((img, idx) => {
         if (!img.isExisting) {
@@ -345,6 +409,56 @@ export default function CreateKegiatanScreen() {
             </View>
           </Animated.View>
 
+
+          {/* Section: Waktu mulai dan selesai */}
+          <Animated.View entering={FadeInDown.delay(150)} style={[styles.section, { zIndex: 1 }]}>
+            <Text style={styles.sectionTitle}>Kapan kegiatannya?</Text>
+            <View style={styles.formCard}>
+              <View style={styles.waktuRow}>
+                <TouchableOpacity
+                  onPress={() => bukaPicker('mulai')}
+                  style={styles.waktuBtn}
+                  accessibilityRole="button"
+                  accessibilityLabel="Pilih waktu mulai"
+                >
+                  <Text style={styles.waktuLabel}>Mulai</Text>
+                  <View style={styles.waktuValueRow}>
+                    <Clock color={COLORS.primary} size={16} style={{ marginRight: SPACING.sm }} />
+                    <Text style={styles.waktuValue} numberOfLines={2}>
+                      {waktuMulai ? formatWaktuKegiatan(waktuMulai.toISOString()) : 'Atur mulai'}
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => bukaPicker('selesai')}
+                  style={styles.waktuBtn}
+                  accessibilityRole="button"
+                  accessibilityLabel="Pilih waktu selesai"
+                >
+                  <Text style={styles.waktuLabel}>Selesai</Text>
+                  <View style={styles.waktuValueRow}>
+                    <Clock color={COLORS.primary} size={16} style={{ marginRight: SPACING.sm }} />
+                    <Text style={styles.waktuValue} numberOfLines={2}>
+                      {waktuSelesai ? formatWaktuKegiatan(waktuSelesai.toISOString()) : 'Atur selesai'}
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+              </View>
+              <Text style={styles.photoHelper}>Opsional, diisi berpasangan dalam WIB.</Text>
+              {(waktuMulai || waktuSelesai) && (
+                <TouchableOpacity
+                  onPress={() => { setWaktuMulai(null); setWaktuSelesai(null); setErrors(prev => ({ ...prev, waktu: undefined })); }}
+                  style={styles.hapusWaktuBtn}
+                  accessibilityRole="button"
+                  accessibilityLabel="Kosongkan waktu mulai dan selesai"
+                >
+                  <Text style={styles.hapusWaktuText}>Kosongkan waktu</Text>
+                </TouchableOpacity>
+              )}
+              {errors.waktu && <Text style={styles.fieldError} accessibilityLiveRegion="polite">{errors.waktu}</Text>}
+            </View>
+          </Animated.View>
+
           {/* Section 2: Uraian */}
           <Animated.View
             entering={FadeInDown.delay(200)}
@@ -460,6 +574,81 @@ export default function CreateKegiatanScreen() {
         </RNScrollView>
       </KeyboardAvoidingView>
 
+
+      {/* Pemilih tanggal-jam mulai/selesai, JS murni supaya bisa OTA */}
+      <Modal
+        visible={pickerTarget !== null}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setPickerTarget(null)}
+      >
+        <View style={styles.pickerOverlay}>
+          <View style={styles.pickerCard}>
+            <Text style={styles.pickerTitle}>{pickerTarget === 'mulai' ? 'Waktu mulai' : 'Waktu selesai'}</Text>
+            <Text style={styles.waktuLabel}>Tanggal</Text>
+            <View style={styles.pickerRow}>
+              <TouchableOpacity onPress={() => geserDraftHari(-1)} style={styles.stepBtn} accessibilityRole="button" accessibilityLabel="Hari sebelumnya">
+                <ChevronLeft color={COLORS.text} size={20} />
+              </TouchableOpacity>
+              <RNTextInput
+                value={draftTanggal}
+                onChangeText={setDraftTanggal}
+                placeholder="2026-12-18"
+                placeholderTextColor={COLORS.textTertiary}
+                keyboardType="numbers-and-punctuation"
+                style={styles.pickerInput}
+                accessibilityLabel="Tanggal, format tahun-bulan-tanggal"
+              />
+              <TouchableOpacity onPress={() => geserDraftHari(1)} style={styles.stepBtn} accessibilityRole="button" accessibilityLabel="Hari berikutnya">
+                <ChevronRight color={COLORS.text} size={20} />
+              </TouchableOpacity>
+            </View>
+            <Text style={styles.waktuLabel}>Jam dan menit (WIB)</Text>
+            <View style={styles.pickerRow}>
+              <View style={styles.stepper}>
+                <TouchableOpacity onPress={() => geserDraftJam('jam', -1)} style={styles.stepBtn} accessibilityRole="button" accessibilityLabel="Jam kurang satu">
+                  <Minus color={COLORS.text} size={18} />
+                </TouchableOpacity>
+                <RNTextInput
+                  value={draftJam}
+                  onChangeText={v => setDraftJam(v.replace(/[^0-9]/g, '').slice(0, 2))}
+                  keyboardType="number-pad"
+                  style={styles.pickerTimeInput}
+                  accessibilityLabel="Jam"
+                />
+                <TouchableOpacity onPress={() => geserDraftJam('jam', 1)} style={styles.stepBtn} accessibilityRole="button" accessibilityLabel="Jam tambah satu">
+                  <Plus color={COLORS.text} size={18} />
+                </TouchableOpacity>
+              </View>
+              <Text style={styles.pickerColon}>.</Text>
+              <View style={styles.stepper}>
+                <TouchableOpacity onPress={() => geserDraftJam('menit', -5)} style={styles.stepBtn} accessibilityRole="button" accessibilityLabel="Menit kurang lima">
+                  <Minus color={COLORS.text} size={18} />
+                </TouchableOpacity>
+                <RNTextInput
+                  value={draftMenit}
+                  onChangeText={v => setDraftMenit(v.replace(/[^0-9]/g, '').slice(0, 2))}
+                  keyboardType="number-pad"
+                  style={styles.pickerTimeInput}
+                  accessibilityLabel="Menit"
+                />
+                <TouchableOpacity onPress={() => geserDraftJam('menit', 5)} style={styles.stepBtn} accessibilityRole="button" accessibilityLabel="Menit tambah lima">
+                  <Plus color={COLORS.text} size={18} />
+                </TouchableOpacity>
+              </View>
+            </View>
+            <View style={styles.pickerActions}>
+              <TouchableOpacity onPress={() => setPickerTarget(null)} style={styles.pickerCancel} accessibilityRole="button">
+                <Text style={styles.pickerCancelText}>Batal</Text>
+              </TouchableOpacity>
+              <TouchableOpacity onPress={terapkanPicker} style={styles.pickerOk} accessibilityRole="button">
+                <Text style={styles.pickerOkText}>Pilih</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
       {/* Full Screen Loading Overlay */}
       {isSubmitting && (
         <View style={styles.loadingOverlay}>
@@ -566,6 +755,48 @@ const styles = StyleSheet.create({
   },
   submitBtnContent: { flexDirection: 'row', alignItems: 'center' },
   submitBtnText: { color: 'white', fontSize: BUTTON.primary.fontSize, fontWeight: BUTTON.primary.fontWeight },
+  waktuRow: { flexDirection: 'row', gap: SPACING.md, marginBottom: SPACING.md },
+  waktuBtn: {
+    flex: 1, minHeight: 64, backgroundColor: COLORS.darkBg, borderRadius: RADIUS.md,
+    borderWidth: 1, borderColor: COLORS.darkBorder, padding: SPACING.md, justifyContent: 'center',
+  },
+  waktuLabel: { color: COLORS.textSecondary, ...TYPOGRAPHY.caption, marginBottom: SPACING.xs },
+  waktuValueRow: { flexDirection: 'row', alignItems: 'center' },
+  waktuValue: { flex: 1, color: COLORS.text, ...TYPOGRAPHY.bodySecondary },
+  hapusWaktuBtn: { minHeight: 48, alignItems: 'center', justifyContent: 'center' },
+  hapusWaktuText: { color: COLORS.rose, ...TYPOGRAPHY.bodySecondary },
+  pickerOverlay: { flex: 1, backgroundColor: 'rgba(2,6,23,0.7)', justifyContent: 'center', paddingHorizontal: SPACING.xl },
+  pickerCard: {
+    backgroundColor: COLORS.darkSurface, borderRadius: RADIUS.lg, borderWidth: 1,
+    borderColor: COLORS.darkBorder, padding: SPACING.xl,
+  },
+  pickerTitle: { color: COLORS.text, ...TYPOGRAPHY.subheading, marginBottom: SPACING.lg },
+  pickerRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm, marginBottom: SPACING.lg },
+  stepBtn: {
+    width: 48, height: 48, borderRadius: RADIUS.md, borderWidth: 1, borderColor: COLORS.darkBorder,
+    backgroundColor: COLORS.darkBg, alignItems: 'center', justifyContent: 'center',
+  },
+  pickerInput: {
+    flex: 1, height: 52, textAlign: 'center', color: COLORS.text, ...TYPOGRAPHY.body,
+    backgroundColor: COLORS.darkBg, borderRadius: RADIUS.md, borderWidth: 1, borderColor: COLORS.darkBorder,
+  },
+  stepper: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: SPACING.sm },
+  pickerTimeInput: {
+    flex: 1, height: 52, textAlign: 'center', color: COLORS.text, ...TYPOGRAPHY.subheading,
+    backgroundColor: COLORS.darkBg, borderRadius: RADIUS.md, borderWidth: 1, borderColor: COLORS.darkBorder,
+  },
+  pickerColon: { color: COLORS.text, ...TYPOGRAPHY.subheading },
+  pickerActions: { flexDirection: 'row', gap: SPACING.md },
+  pickerCancel: {
+    flex: 1, height: 52, borderRadius: RADIUS.md, borderWidth: 1, borderColor: COLORS.darkBorder,
+    alignItems: 'center', justifyContent: 'center',
+  },
+  pickerCancelText: { color: COLORS.text, ...TYPOGRAPHY.bodySecondary },
+  pickerOk: {
+    flex: 1, height: 52, borderRadius: RADIUS.md, backgroundColor: COLORS.primaryDeep,
+    alignItems: 'center', justifyContent: 'center',
+  },
+  pickerOkText: { color: 'white', ...TYPOGRAPHY.bodySecondary },
   modalOverlay: { flex: 1, backgroundColor: 'rgba(2,6,23,0.9)', justifyContent: 'center' },
   loadingOverlay: {
     position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,

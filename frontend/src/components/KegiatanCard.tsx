@@ -1,9 +1,10 @@
-import { Calendar, MapPin, Pencil, Trash2, Image as ImageIcon, User } from 'lucide-react';
+import { Calendar, Clock, MapPin, Pencil, Trash2, Image as ImageIcon, User } from 'lucide-react';
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
 import { Button, Card, CardContent, CardFooter } from './ui';
 import { useAuth } from '../contexts/AuthContext';
 import type { Kegiatan } from '../types/kegiatan';
+import { formatRentangWaktu } from '../lib/tanggal';
 
 interface KegiatanCardProps {
     kegiatan: Kegiatan;
@@ -54,6 +55,12 @@ export function KegiatanCard({ kegiatan, onClick, onEdit, onDelete, isDeleting }
                         <Calendar className="w-3.5 h-3.5" />
                         {format(new Date(kegiatan.tanggal), 'dd MMM yyyy', { locale: id })}
                     </span>
+                    {kegiatan.waktu_mulai && kegiatan.waktu_selesai && (
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
+                            <Clock className="w-3.5 h-3.5" />
+                            {formatRentangWaktu(kegiatan.waktu_mulai, kegiatan.waktu_selesai)}
+                        </span>
+                    )}
                     {isAdmin && kegiatan.user_name && (
                         <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
                             <User className="w-3.5 h-3.5" />

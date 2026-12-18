@@ -82,7 +82,11 @@ class KegiatanExportTest extends TestCase
     {
         // created_at is stored in UTC (app timezone): 02.41 UTC is 09.41 WIB.
         Kegiatan::where('uraian_kegiatan', 'Survey Budi Maret')
-            ->update(['created_at' => '2026-03-02 02:41:00']);
+            ->update([
+                'created_at' => '2026-03-02 02:41:00',
+                'waktu_mulai' => '2026-03-02 00:30:00',
+                'waktu_selesai' => '2026-03-02 02:15:00',
+            ]);
         // Without created_at the export shows the date only, no invented time.
         $tanpaJam = $this->kegiatan($this->karyawan, '2026-03-03', 'Survey Budi tanpa jam');
         Kegiatan::whereKey($tanpaJam->id)->update(['created_at' => null]);
@@ -93,12 +97,14 @@ class KegiatanExportTest extends TestCase
             ->once()
             ->withArgs(function ($view, $data) {
                 $tanggal = collect($data['rows'])->pluck('tanggal')->all();
+                $rentang = collect($data['rows'])->pluck('rentang_waktu')->all();
 
                 return $view === 'exports.kegiatan-pdf'
                     && $tanggal === [
                         'Senin, 2 Maret 2026, 09.41 WIB',
                         'Senin, 3 Maret 2026',
-                    ];
+                    ]
+                    && $rentang === ['07.30 - 09.15 WIB', '-'];
             })
             ->andReturnSelf();
         \Barryvdh\DomPDF\Facade\Pdf::shouldReceive('setPaper')->andReturnSelf();
@@ -114,7 +120,13 @@ class KegiatanExportTest extends TestCase
         }
 
         Kegiatan::where('uraian_kegiatan', 'Survey Budi Maret')
-            ->update(['created_at' => '2026-03-02 02:41:00', 'uraian_kegiatan' => 'Pembersihan & penataan <taman>']);
+            ->update([
+                'created_at' => '2026-03-02 02:41:00',
+                'uraian_kegiatan' => 'Pembersihan & penataan <taman>',
+                // 07.30-09.15 WIB tersimpan sebagai UTC.
+                'waktu_mulai' => '2026-03-02 00:30:00',
+                'waktu_selesai' => '2026-03-02 02:15:00',
+            ]);
 
         Sanctum::actingAs($this->karyawan);
 
@@ -130,6 +142,9 @@ class KegiatanExportTest extends TestCase
 
         $this->assertStringContainsString('Hari/Tanggal &amp; Waktu', $documentXml);
         $this->assertStringContainsString('Senin, 2 Maret 2026, 09.41 WIB', $documentXml);
+        // Kolom terpisah Mulai - Selesai, bukan digabung ke kolom tanggal.
+        $this->assertStringContainsString('Mulai - Selesai', $documentXml);
+        $this->assertStringContainsString('07.30 - 09.15 WIB', $documentXml);
         // Warna font eksplisit hitam, bukan otomatis yang bisa tampil putih
         // mengikuti tema gelap pembaca DOCX.
         $this->assertStringContainsString('w:val="000000"', $documentXml);

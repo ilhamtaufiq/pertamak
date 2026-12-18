@@ -12,6 +12,7 @@ import { KegiatanGroupedPrintView } from '../components/KegiatanGroupedPrintView
 import { useGeolocation } from '../hooks/useGeolocation';
 import { useAuth } from '../contexts/AuthContext';
 import type { Kegiatan, PaginatedResponse, ApiResponse, KegiatanFormData } from '../types/kegiatan';
+import { keDatetimeLocal, dariDatetimeLocal } from '../lib/tanggal';
 import type { Karyawan } from '../types/karyawan';
 
 export function KegiatanPage() {
@@ -584,10 +585,13 @@ function KegiatanFormModal({ isOpen, onClose, kegiatan }: KegiatanFormModalProps
         latitude: null,
         longitude: null,
         uraian_kegiatan: '',
+        waktu_mulai: '',
+        waktu_selesai: '',
     });
     const [files, setFiles] = useState<File[]>([]);
     const [deleteIds, setDeleteIds] = useState<number[]>([]);
     const [fotoError, setFotoError] = useState<string | undefined>(undefined);
+    const [waktuError, setWaktuError] = useState<string | undefined>(undefined);
 
     // Geolocation hook
     const { isLoading: isGeoLoading, error: geoError, coordinates, address, getLocation, formatLocationWithCoords } = useGeolocation();
@@ -613,10 +617,13 @@ function KegiatanFormModal({ isOpen, onClose, kegiatan }: KegiatanFormModalProps
                 latitude: kegiatan?.latitude || null,
                 longitude: kegiatan?.longitude || null,
                 uraian_kegiatan: kegiatan?.uraian_kegiatan || '',
+                waktu_mulai: keDatetimeLocal(kegiatan?.waktu_mulai),
+                waktu_selesai: keDatetimeLocal(kegiatan?.waktu_selesai),
             });
             setFiles([]);
             setDeleteIds([]);
             setFotoError(undefined);
+            setWaktuError(undefined);
         }
     }, [isOpen, kegiatan]);
 
@@ -642,6 +649,15 @@ function KegiatanFormModal({ isOpen, onClose, kegiatan }: KegiatanFormModalProps
     const mutation = isEditing ? updateMutation : createMutation;
 
     const handleSubmit = () => {
+        if ((formData.waktu_mulai && !formData.waktu_selesai) || (!formData.waktu_mulai && formData.waktu_selesai)) {
+            setWaktuError('Waktu mulai dan selesai harus diisi berpasangan, atau dikosongkan keduanya.');
+            return;
+        }
+        if (formData.waktu_mulai && formData.waktu_selesai && formData.waktu_selesai < formData.waktu_mulai) {
+            setWaktuError('Waktu selesai harus sesudah atau sama dengan waktu mulai.');
+            return;
+        }
+        setWaktuError(undefined);
         if (totalFoto < 1) {
             setFotoError('Foto dokumentasi wajib diisi, tambahkan minimal 1 foto.');
             return;
@@ -656,6 +672,9 @@ function KegiatanFormModal({ isOpen, onClose, kegiatan }: KegiatanFormModalProps
             data.append('longitude', String(formData.longitude));
         }
         data.append('uraian_kegiatan', formData.uraian_kegiatan);
+        // Selalu kirim keduanya (kosong = dikosongkan) supaya edit bisa menghapus rentang.
+        data.append('waktu_mulai', formData.waktu_mulai ? dariDatetimeLocal(formData.waktu_mulai) : '');
+        data.append('waktu_selesai', formData.waktu_selesai ? dariDatetimeLocal(formData.waktu_selesai) : '');
 
         files.forEach((file) => {
             data.append('dokumentasi[]', file);
@@ -689,6 +708,27 @@ function KegiatanFormModal({ isOpen, onClose, kegiatan }: KegiatanFormModalProps
                     value={formData.tanggal}
                     onChange={(e) => setFormData(prev => ({ ...prev, tanggal: e.target.value }))}
                 />
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <Input
+                        type="datetime-local"
+                        label="Mulai"
+                        value={formData.waktu_mulai}
+                        onChange={(e) => { setFormData(prev => ({ ...prev, waktu_mulai: e.target.value })); setWaktuError(undefined); }}
+                    />
+                    <Input
+                        type="datetime-local"
+                        label="Selesai"
+                        value={formData.waktu_selesai}
+                        onChange={(e) => { setFormData(prev => ({ ...prev, waktu_selesai: e.target.value })); setWaktuError(undefined); }}
+                    />
+                </div>
+                <p className="text-xs text-muted-foreground -mt-2">
+                    Waktu mulai dan selesai opsional, diisi berpasangan dalam WIB.
+                </p>
+                {waktuError && (
+                    <p className="text-sm text-danger -mt-2" role="alert">{waktuError}</p>
+                )}
 
                 <Input
                     label="Lokasi"
