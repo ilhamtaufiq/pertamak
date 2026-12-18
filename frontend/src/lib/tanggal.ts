@@ -105,3 +105,32 @@ export function keDatetimeLocal(value?: string | null): string {
 export function dariDatetimeLocal(value: string): string {
     return new Date(`${value}:00+07:00`).toISOString();
 }
+
+/**
+ * Jam 24 jam format HH.MM (00.00-23.59). Input datetime-local tidak
+ * dipakai untuk pilihan waktu karena tampilannya mengikuti locale
+ * browser dan bisa menjadi AM/PM.
+ */
+export function jam24Valid(jam: string): boolean {
+    return /^([01]\d|2[0-3])\.[0-5]\d$/.test(jam);
+}
+
+/** Rapikan ketikan jam menjadi HH.MM; huruf AM/PM dibuang lalu ditolak validasi bila tidak lengkap. */
+export function formatInputJam24(raw: string): string {
+    const digits = raw.replace(/\D/g, '').slice(0, 4);
+    if (digits.length <= 2) return digits;
+    return `${digits.slice(0, 2)}.${digits.slice(2)}`;
+}
+
+/** Pisah nilai datetime-local "YYYY-MM-DDTHH:MM" menjadi tanggal dan jam HH.MM. */
+export function pisahTanggalJam(value: string): { tanggal: string; jam: string } {
+    if (!value) return { tanggal: '', jam: '' };
+    const [tanggal, waktu = ''] = value.split('T');
+    return { tanggal, jam: waktu.slice(0, 5).replace(':', '.') };
+}
+
+/** Gabung tanggal dan jam HH.MM menjadi nilai datetime-local; kosong bila salah satu kosong. */
+export function gabungTanggalJam(tanggal: string, jam: string): string {
+    if (!tanggal || !jam) return '';
+    return `${tanggal}T${jam.replace('.', ':')}`;
+}

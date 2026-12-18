@@ -12,7 +12,7 @@ import { KegiatanGroupedPrintView } from '../components/KegiatanGroupedPrintView
 import { useGeolocation } from '../hooks/useGeolocation';
 import { useAuth } from '../contexts/AuthContext';
 import type { Kegiatan, PaginatedResponse, ApiResponse, KegiatanFormData } from '../types/kegiatan';
-import { keDatetimeLocal, dariDatetimeLocal } from '../lib/tanggal';
+import { keDatetimeLocal, dariDatetimeLocal, jam24Valid, formatInputJam24, pisahTanggalJam, gabungTanggalJam } from '../lib/tanggal';
 import type { Karyawan } from '../types/karyawan';
 
 export function KegiatanPage() {
@@ -592,6 +592,12 @@ function KegiatanFormModal({ isOpen, onClose, kegiatan }: KegiatanFormModalProps
     const [deleteIds, setDeleteIds] = useState<number[]>([]);
     const [fotoError, setFotoError] = useState<string | undefined>(undefined);
     const [waktuError, setWaktuError] = useState<string | undefined>(undefined);
+    // Pilihan waktu dipisah tanggal + jam teks 24 jam HH.MM supaya tidak
+    // bergantung locale browser (datetime-local bisa tampil AM/PM).
+    const [mulaiTanggal, setMulaiTanggal] = useState('');
+    const [mulaiJam, setMulaiJam] = useState('');
+    const [selesaiTanggal, setSelesaiTanggal] = useState('');
+    const [selesaiJam, setSelesaiJam] = useState('');
 
     // Geolocation hook
     const { isLoading: isGeoLoading, error: geoError, coordinates, address, getLocation, formatLocationWithCoords } = useGeolocation();
@@ -620,6 +626,12 @@ function KegiatanFormModal({ isOpen, onClose, kegiatan }: KegiatanFormModalProps
                 waktu_mulai: keDatetimeLocal(kegiatan?.waktu_mulai),
                 waktu_selesai: keDatetimeLocal(kegiatan?.waktu_selesai),
             });
+            const mulai = pisahTanggalJam(keDatetimeLocal(kegiatan?.waktu_mulai));
+            const selesai = pisahTanggalJam(keDatetimeLocal(kegiatan?.waktu_selesai));
+            setMulaiTanggal(mulai.tanggal);
+            setMulaiJam(mulai.jam);
+            setSelesaiTanggal(selesai.tanggal);
+            setSelesaiJam(selesai.jam);
             setFiles([]);
             setDeleteIds([]);
             setFotoError(undefined);
@@ -649,11 +661,23 @@ function KegiatanFormModal({ isOpen, onClose, kegiatan }: KegiatanFormModalProps
     const mutation = isEditing ? updateMutation : createMutation;
 
     const handleSubmit = () => {
-        if ((formData.waktu_mulai && !formData.waktu_selesai) || (!formData.waktu_mulai && formData.waktu_selesai)) {
+        const adaMulai = Boolean(mulaiTanggal || mulaiJam);
+        const adaSelesai = Boolean(selesaiTanggal || selesaiJam);
+        if ((adaMulai && !(mulaiTanggal && mulaiJam)) || (adaSelesai && !(selesaiTanggal && selesaiJam))) {
+            setWaktuError('Tanggal dan jam mulai serta selesai harus diisi lengkap.');
+            return;
+        }
+        if ((adaMulai && !adaSelesai) || (!adaMulai && adaSelesai)) {
             setWaktuError('Waktu mulai dan selesai harus diisi berpasangan, atau dikosongkan keduanya.');
             return;
         }
-        if (formData.waktu_mulai && formData.waktu_selesai && formData.waktu_selesai < formData.waktu_mulai) {
+        if (adaMulai && (!jam24Valid(mulaiJam) || !jam24Valid(selesaiJam))) {
+            setWaktuError('Jam harus format 24 jam HH.MM, contoh 07.30 atau 13.30.');
+            return;
+        }
+        const waktuMulai = gabungTanggalJam(mulaiTanggal, mulaiJam);
+        const waktuSelesai = gabungTanggalJam(selesaiTanggal, selesaiJam);
+        if (waktuMulai && waktuSelesai && waktuSelesai < waktuMulai) {
             setWaktuError('Waktu selesai harus sesudah atau sama dengan waktu mulai.');
             return;
         }
@@ -673,8 +697,8 @@ function KegiatanFormModal({ isOpen, onClose, kegiatan }: KegiatanFormModalProps
         }
         data.append('uraian_kegiatan', formData.uraian_kegiatan);
         // Selalu kirim keduanya (kosong = dikosongkan) supaya edit bisa menghapus rentang.
-        data.append('waktu_mulai', formData.waktu_mulai ? dariDatetimeLocal(formData.waktu_mulai) : '');
-        data.append('waktu_selesai', formData.waktu_selesai ? dariDatetimeLocal(formData.waktu_selesai) : '');
+        data.append('waktu_mulai', waktuMulai ? dariDatetimeLocal(waktuMulai) : '');
+        data.append('waktu_selesai', waktuSelesai ? dariDatetimeLocal(waktuSelesai) : '');
 
         files.forEach((file) => {
             data.append('dokumentasi[]', file);
@@ -710,21 +734,51 @@ function KegiatanFormModal({ isOpen, onClose, kegiatan }: KegiatanFormModalProps
                 />
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <Input
-                        type="datetime-local"
-                        label="Mulai"
-                        value={formData.waktu_mulai}
-                        onChange={(e) => { setFormData(prev => ({ ...prev, waktu_mulai: e.target.value })); setWaktuError(undefined); }}
-                    />
-                    <Input
-                        type="datetime-local"
-                        label="Selesai"
-                        value={formData.waktu_selesai}
-                        onChange={(e) => { setFormData(prev => ({ ...prev, waktu_selesai: e.target.value })); setWaktuError(undefined); }}
-                    />
+                    <div className="flex gap-2">
+                        <div className="flex-1">
+                            <Input
+                                type="date"
+                                label="Tanggal Mulai"
+                                value={mulaiTanggal}
+                                onChange={(e) => { setMulaiTanggal(e.target.value); setWaktuError(undefined); }}
+                            />
+                        </div>
+                        <div className="w-28">
+                            <Input
+                                type="text"
+                                label="Jam Mulai"
+                                placeholder="07.30"
+                                inputMode="numeric"
+                                maxLength={5}
+                                value={mulaiJam}
+                                onChange={(e) => { setMulaiJam(formatInputJam24(e.target.value)); setWaktuError(undefined); }}
+                            />
+                        </div>
+                    </div>
+                    <div className="flex gap-2">
+                        <div className="flex-1">
+                            <Input
+                                type="date"
+                                label="Tanggal Selesai"
+                                value={selesaiTanggal}
+                                onChange={(e) => { setSelesaiTanggal(e.target.value); setWaktuError(undefined); }}
+                            />
+                        </div>
+                        <div className="w-28">
+                            <Input
+                                type="text"
+                                label="Jam Selesai"
+                                placeholder="09.15"
+                                inputMode="numeric"
+                                maxLength={5}
+                                value={selesaiJam}
+                                onChange={(e) => { setSelesaiJam(formatInputJam24(e.target.value)); setWaktuError(undefined); }}
+                            />
+                        </div>
+                    </div>
                 </div>
                 <p className="text-xs text-muted-foreground -mt-2">
-                    Waktu mulai dan selesai opsional, diisi berpasangan dalam WIB.
+                    Waktu mulai dan selesai opsional, diisi berpasangan dalam WIB, jam format 24 jam (00.00-23.59).
                 </p>
                 {waktuError && (
                     <p className="text-sm text-danger -mt-2" role="alert">{waktuError}</p>
