@@ -52,7 +52,7 @@ export default function CreateKegiatanScreen() {
   const [isLocating, setIsLocating] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
-  const [errors, setErrors] = useState<{ lokasi?: string; uraian?: string }>({});
+  const [errors, setErrors] = useState<{ lokasi?: string; uraian?: string; foto?: string }>({});
   const submittingRef = useRef(false);
   const scrollRef = useRef<RNScrollView>(null);
   const uraianSectionY = useRef(0);
@@ -136,7 +136,7 @@ export default function CreateKegiatanScreen() {
       allowsMultipleSelection: true,
       quality: 0.8,
     });
-    if (!result.canceled) setImages([...images, ...result.assets]);
+    if (!result.canceled) { setImages([...images, ...result.assets]); setErrors(prev => ({ ...prev, foto: undefined })); }
   };
 
   const takePhoto = async () => {
@@ -144,23 +144,32 @@ export default function CreateKegiatanScreen() {
     const { status } = await ImagePicker.requestCameraPermissionsAsync();
     if (status !== 'granted') return;
     const result = await ImagePicker.launchCameraAsync({ quality: 0.8 });
-    if (!result.canceled) setImages([...images, ...result.assets]);
+    if (!result.canceled) { setImages([...images, ...result.assets]); setErrors(prev => ({ ...prev, foto: undefined })); }
   };
 
-  const removeImage = (index: number) => setImages(images.filter((_, i) => i !== index));
+  const removeImage = (index: number) => {
+    const next = images.filter((_, i) => i !== index);
+    setImages(next);
+    if (next.length < 1) {
+      setErrors(prev => ({ ...prev, foto: 'Foto dokumentasi wajib diisi, tambahkan minimal 1 foto.' }));
+    }
+  };
 
   const handleSubmit = async () => {
     if (submittingRef.current) return;
-    const nextErrors: { lokasi?: string; uraian?: string } = {};
+    const nextErrors: { lokasi?: string; uraian?: string; foto?: string } = {};
     if (!lokasi.trim()) nextErrors.lokasi = 'Lokasi wajib diisi.';
     if (!uraian.trim()) nextErrors.uraian = 'Uraian kegiatan wajib diisi.';
+    if (images.length < 1) nextErrors.foto = 'Foto dokumentasi wajib diisi, tambahkan minimal 1 foto.';
     setErrors(nextErrors);
-    if (nextErrors.lokasi || nextErrors.uraian) {
+    if (nextErrors.lokasi || nextErrors.uraian || nextErrors.foto) {
       if (nextErrors.lokasi) {
         // Lokasi sits at the top, so jump back to it.
         scrollRef.current?.scrollTo({ y: 0, animated: true });
-      } else {
+      } else if (nextErrors.uraian) {
         scrollRef.current?.scrollTo({ y: uraianSectionY.current - 16, animated: true });
+      } else {
+        scrollRef.current?.scrollToEnd({ animated: true });
       }
       return;
     }
@@ -376,13 +385,14 @@ export default function CreateKegiatanScreen() {
           {/* Section 3: Dokumentasi */}
           <Animated.View entering={FadeInDown.delay(300)} style={styles.section}>
             <View style={styles.sectionHeaderBetween}>
-              <Text style={styles.sectionTitle}>Bukti lapangan</Text>
+              <Text style={styles.sectionTitle}>Bukti lapangan *</Text>
               <View style={styles.photoCountPill}>
                 <Text style={styles.photoCountText}>{images.length}/5 foto</Text>
               </View>
             </View>
 
-            <View style={styles.mediaGrid}>
+            <Text style={styles.photoHelper}>Foto dokumentasi wajib, minimal 1 foto.</Text>
+            <View style={[styles.mediaGrid, errors.foto ? styles.mediaGridError : null]}>
               <TouchableOpacity
                 onPress={takePhoto}
                 style={styles.cameraBtn}
@@ -422,6 +432,7 @@ export default function CreateKegiatanScreen() {
                 </TouchableOpacity>
               ))}
             </View>
+            {errors.foto && <Text style={styles.fieldError} accessibilityLiveRegion="polite">{errors.foto}</Text>}
           </Animated.View>
 
           {/* Submit */}
@@ -527,6 +538,8 @@ const styles = StyleSheet.create({
   },
   photoCountText: { color: COLORS.textSecondary, ...TYPOGRAPHY.badge },
   mediaGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.lg },
+  mediaGridError: { borderWidth: 2, borderColor: COLORS.rose, borderRadius: RADIUS.md, padding: SPACING.sm },
+  photoHelper: { color: COLORS.textSecondary, ...TYPOGRAPHY.caption, marginBottom: SPACING.md },
   cameraBtn: {
     width: ITEM_WIDTH, aspectRatio: 1, backgroundColor: COLORS.darkSurface, borderRadius: RADIUS.md,
     borderWidth: 1, borderColor: COLORS.darkBorder, alignItems: 'center', justifyContent: 'center',
