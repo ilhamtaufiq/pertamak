@@ -35,6 +35,8 @@ class KegiatanFotoWajibTest extends TestCase
             'tanggal' => '2026-03-02',
             'lokasi' => 'Taman Kota Cianjur',
             'uraian_kegiatan' => 'Pemangkasan pohon',
+            'waktu_mulai' => '2026-03-02T07:30:00+07:00',
+            'waktu_selesai' => '2026-03-02T09:15:00+07:00',
         ], $extra);
     }
 
@@ -46,6 +48,8 @@ class KegiatanFotoWajibTest extends TestCase
             'hari' => 'Senin',
             'lokasi' => 'Cianjur',
             'uraian_kegiatan' => 'Kegiatan lama',
+            'waktu_mulai' => '2026-03-02 00:30:00',
+            'waktu_selesai' => '2026-03-02 02:15:00',
         ]);
     }
 

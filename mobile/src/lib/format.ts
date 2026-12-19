@@ -57,3 +57,26 @@ export function formatRentangWaktu(mulai?: string | null, selesai?: string | nul
   });
   return `${tgl(mulai)} ${jamMulai} - ${tgl(selesai)} ${jamSelesai} WIB`;
 }
+
+/** Tanggal hari ini Asia/Jakarta sebagai ISO YYYY-MM-DD. */
+export function tanggalHariIniWib(sekarang: Date = new Date()): string {
+  return new Date(sekarang.getTime() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+
+/**
+ * Waktu awal form Tambah Kegiatan: tanggal mengikuti tanggal kegiatan,
+ * jam mulai jam sekarang WIB dan selesai satu jam sesudahnya (dibatasi
+ * 23.59 pada tanggal yang sama). Pengguna menyesuaikan jamnya.
+ */
+export function waktuDefaultKegiatan(
+  tanggalKegiatan: string,
+  sekarang: Date = new Date(),
+): { mulai: Date; selesai: Date } {
+  const jakarta = new Date(sekarang.getTime() + 7 * 60 * 60 * 1000);
+  const menitMulai = jakarta.getUTCHours() * 60 + jakarta.getUTCMinutes();
+  const menitSelesai = Math.min(menitMulai + 60, 23 * 60 + 59);
+  const keTanggal = (menit: number) => new Date(
+    `${tanggalKegiatan}T${String(Math.floor(menit / 60)).padStart(2, '0')}:${String(menit % 60).padStart(2, '0')}:00+07:00`,
+  );
+  return { mulai: keTanggal(menitMulai), selesai: keTanggal(menitSelesai) };
+}
