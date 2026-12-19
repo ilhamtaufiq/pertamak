@@ -14,7 +14,7 @@ import { format } from 'date-fns';
 import { id as localeId } from 'date-fns/locale';
 import { TYPOGRAPHY, BUTTON, COLORS, RADIUS, SPACING } from '../../tokens';
 import { toSecureMediaUrl } from '../../lib/mediaUrl';
-import { formatWaktuKegiatan } from '../../lib/format';
+import { formatWaktuKegiatan, tanggalHariIniWib, waktuDefaultKegiatan } from '../../lib/format';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -42,14 +42,20 @@ export default function CreateKegiatanScreen() {
   const { data: existingData, isLoading: isLoadingPrev } = useKegiatanById(Number(id));
 
   // Form State
-  const [tanggal, setTanggal] = useState(new Date().toISOString().split('T')[0]);
+  const [tanggal, setTanggal] = useState(() => tanggalHariIniWib());
   const [lokasi, setLokasi] = useState('');
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [latitude, setLatitude] = useState<number | null>(null);
   const [longitude, setLongitude] = useState<number | null>(null);
   const [uraian, setUraian] = useState('');
-  const [waktuMulai, setWaktuMulai] = useState<Date | null>(null);
-  const [waktuSelesai, setWaktuSelesai] = useState<Date | null>(null);
+  // Tambah baru: tanggal mengikuti hari kegiatan, jam mulai sekarang WIB
+  // dan selesai satu jam sesudahnya, tinggal disesuaikan. Edit menimpa
+  // nilai ini dari data existing; kegiatan lama tanpa waktu tetap kosong
+  // dan wajib diisi sebelum simpan.
+  const [waktuMulai, setWaktuMulai] = useState<Date | null>(() =>
+    id ? null : waktuDefaultKegiatan(tanggalHariIniWib()).mulai);
+  const [waktuSelesai, setWaktuSelesai] = useState<Date | null>(() =>
+    id ? null : waktuDefaultKegiatan(tanggalHariIniWib()).selesai);
   const [pickerTarget, setPickerTarget] = useState<'mulai' | 'selesai' | null>(null);
   const [draftTanggal, setDraftTanggal] = useState('');
   const [draftJam, setDraftJam] = useState('07');
@@ -67,7 +73,7 @@ export default function CreateKegiatanScreen() {
   // Load existing data for Edit Mode
   useEffect(() => {
     if (isEdit && existingData) {
-      setTanggal(existingData.tanggal || new Date().toISOString().split('T')[0]);
+      setTanggal(existingData.tanggal || tanggalHariIniWib());
       setLokasi(existingData.lokasi || '');
       setLatitude(existingData.latitude || null);
       setLongitude(existingData.longitude || null);
@@ -218,9 +224,11 @@ export default function CreateKegiatanScreen() {
     if (!lokasi.trim()) nextErrors.lokasi = 'Lokasi wajib diisi.';
     if (!uraian.trim()) nextErrors.uraian = 'Uraian kegiatan wajib diisi.';
     if (images.length < 1) nextErrors.foto = 'Foto dokumentasi wajib diisi, tambahkan minimal 1 foto.';
-    if ((waktuMulai && !waktuSelesai) || (!waktuMulai && waktuSelesai)) {
-      nextErrors.waktu = 'Waktu mulai dan selesai harus diisi berpasangan, atau dikosongkan keduanya.';
-    } else if (waktuMulai && waktuSelesai && waktuSelesai < waktuMulai) {
+    if (!waktuMulai) {
+      nextErrors.waktu = 'Waktu mulai wajib diisi.';
+    } else if (!waktuSelesai) {
+      nextErrors.waktu = 'Waktu selesai wajib diisi.';
+    } else if (waktuSelesai < waktuMulai) {
       nextErrors.waktu = 'Waktu selesai harus sesudah atau sama dengan waktu mulai.';
     }
     setErrors(nextErrors);
@@ -244,8 +252,8 @@ export default function CreateKegiatanScreen() {
       if (latitude) formData.append('latitude', latitude.toString());
       if (longitude) formData.append('longitude', longitude.toString());
       formData.append('uraian_kegiatan', uraian);
-      formData.append('waktu_mulai', waktuMulai ? waktuMulai.toISOString() : '');
-      formData.append('waktu_selesai', waktuSelesai ? waktuSelesai.toISOString() : '');
+      formData.append('waktu_mulai', waktuMulai!.toISOString());
+      formData.append('waktu_selesai', waktuSelesai!.toISOString());
 
       images.forEach((img, idx) => {
         if (!img.isExisting) {
@@ -421,7 +429,7 @@ export default function CreateKegiatanScreen() {
                   accessibilityRole="button"
                   accessibilityLabel="Pilih waktu mulai"
                 >
-                  <Text style={styles.waktuLabel}>Mulai</Text>
+                  <Text style={styles.waktuLabel}>Mulai *</Text>
                   <View style={styles.waktuValueRow}>
                     <Clock color={COLORS.primary} size={16} style={{ marginRight: SPACING.sm }} />
                     <Text style={styles.waktuValue} numberOfLines={2}>
@@ -435,7 +443,7 @@ export default function CreateKegiatanScreen() {
                   accessibilityRole="button"
                   accessibilityLabel="Pilih waktu selesai"
                 >
-                  <Text style={styles.waktuLabel}>Selesai</Text>
+                  <Text style={styles.waktuLabel}>Selesai *</Text>
                   <View style={styles.waktuValueRow}>
                     <Clock color={COLORS.primary} size={16} style={{ marginRight: SPACING.sm }} />
                     <Text style={styles.waktuValue} numberOfLines={2}>
@@ -444,17 +452,7 @@ export default function CreateKegiatanScreen() {
                   </View>
                 </TouchableOpacity>
               </View>
-              <Text style={styles.photoHelper}>Opsional, diisi berpasangan dalam WIB.</Text>
-              {(waktuMulai || waktuSelesai) && (
-                <TouchableOpacity
-                  onPress={() => { setWaktuMulai(null); setWaktuSelesai(null); setErrors(prev => ({ ...prev, waktu: undefined })); }}
-                  style={styles.hapusWaktuBtn}
-                  accessibilityRole="button"
-                  accessibilityLabel="Kosongkan waktu mulai dan selesai"
-                >
-                  <Text style={styles.hapusWaktuText}>Kosongkan waktu</Text>
-                </TouchableOpacity>
-              )}
+              <Text style={styles.photoHelper}>Wajib diisi dalam WIB. Tanggal mengikuti hari kegiatan, sesuaikan jamnya.</Text>
               {errors.waktu && <Text style={styles.fieldError} accessibilityLiveRegion="polite">{errors.waktu}</Text>}
             </View>
           </Animated.View>

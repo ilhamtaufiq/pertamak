@@ -304,22 +304,34 @@ class KegiatanController extends Controller
     }
 
     /**
-     * Aturan waktu mulai/selesai: keduanya opsional demi data lama, tetapi
-     * harus diisi berpasangan dan selesai tidak boleh sebelum mulai.
+     * Aturan waktu mulai/selesai. Keduanya wajib untuk kegiatan baru dan
+     * hasil akhir update; selesai tidak boleh sebelum mulai. Kolom tetap
+     * nullable demi data lama yang belum punya waktu.
+     *
+     * Pada update, $wajib false hanya bila klien tidak mengirim field waktu
+     * sama sekali dan kegiatan existing sudah punya keduanya, supaya klien
+     * lama tidak menghapus waktu yang sudah tersimpan.
      */
-    private function waktuRules(): array
+    private function waktuRules(bool $wajib = true): array
     {
+        if ($wajib) {
+            return [
+                'waktu_mulai' => 'required|date',
+                'waktu_selesai' => 'required|date|after_or_equal:waktu_mulai',
+            ];
+        }
+
         return [
-            'waktu_mulai' => 'nullable|date|required_with:waktu_selesai',
-            'waktu_selesai' => 'nullable|date|required_with:waktu_mulai|after_or_equal:waktu_mulai',
+            'waktu_mulai' => 'sometimes|nullable|date',
+            'waktu_selesai' => 'sometimes|nullable|date|after_or_equal:waktu_mulai',
         ];
     }
 
     private function waktuMessages(): array
     {
         return [
-            'waktu_mulai.required_with' => 'Waktu mulai wajib diisi bila waktu selesai diisi.',
-            'waktu_selesai.required_with' => 'Waktu selesai wajib diisi bila waktu mulai diisi.',
+            'waktu_mulai.required' => 'Waktu mulai wajib diisi.',
+            'waktu_selesai.required' => 'Waktu selesai wajib diisi.',
             'waktu_selesai.after_or_equal' => 'Waktu selesai harus sesudah atau sama dengan waktu mulai.',
             'waktu_mulai.date' => 'Format waktu mulai tidak valid.',
             'waktu_selesai.date' => 'Format waktu selesai tidak valid.',
@@ -470,6 +482,14 @@ class KegiatanController extends Controller
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
+        // Hasil akhir update wajib punya waktu mulai dan selesai. Klien lama
+        // yang tidak mengirim field waktu pada kegiatan yang sudah punya
+        // keduanya tetap diterima dan waktunya dipertahankan; kegiatan lama
+        // tanpa waktu wajib mengirim keduanya.
+        $waktuWajib = $request->hasAny(['waktu_mulai', 'waktu_selesai'])
+            || !$kegiatan->waktu_mulai
+            || !$kegiatan->waktu_selesai;
+
         $validated = $request->validate(array_merge([
             'tanggal' => 'sometimes|required|date',
             'lokasi' => 'sometimes|required|string|max:255',
@@ -480,7 +500,7 @@ class KegiatanController extends Controller
             'dokumentasi.*' => 'image|mimes:jpeg,png,jpg,gif|max:51200',
             'delete_dokumentasi' => 'nullable|array',
             'delete_dokumentasi.*' => 'integer',
-        ], $this->waktuRules()), $this->waktuMessages());
+        ], $this->waktuRules($waktuWajib)), $this->waktuMessages());
         $validated = $this->normalisasiWaktu($validated);
 
         // Foto dokumentasi wajib: foto existing yang tidak dihapus dan foto

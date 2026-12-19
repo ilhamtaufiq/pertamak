@@ -12,7 +12,7 @@ import { KegiatanGroupedPrintView } from '../components/KegiatanGroupedPrintView
 import { useGeolocation } from '../hooks/useGeolocation';
 import { useAuth } from '../contexts/AuthContext';
 import type { Kegiatan, PaginatedResponse, ApiResponse, KegiatanFormData } from '../types/kegiatan';
-import { keDatetimeLocal, dariDatetimeLocal, jam24Valid, formatInputJam24, pisahTanggalJam, gabungTanggalJam } from '../lib/tanggal';
+import { keDatetimeLocal, dariDatetimeLocal, jam24Valid, formatInputJam24, pisahTanggalJam, gabungTanggalJam, jamDefaultMulaiSelesai, tanggalWaktuMengikuti } from '../lib/tanggal';
 import type { Karyawan } from '../types/karyawan';
 
 export function KegiatanPage() {
@@ -598,6 +598,9 @@ function KegiatanFormModal({ isOpen, onClose, kegiatan }: KegiatanFormModalProps
     const [mulaiJam, setMulaiJam] = useState('');
     const [selesaiTanggal, setSelesaiTanggal] = useState('');
     const [selesaiJam, setSelesaiJam] = useState('');
+    // Tanggal mulai/selesai mengikuti tanggal kegiatan sampai diubah manual.
+    const [mulaiTanggalManual, setMulaiTanggalManual] = useState(false);
+    const [selesaiTanggalManual, setSelesaiTanggalManual] = useState(false);
 
     // Geolocation hook
     const { isLoading: isGeoLoading, error: geoError, coordinates, address, getLocation, formatLocationWithCoords } = useGeolocation();
@@ -626,12 +629,36 @@ function KegiatanFormModal({ isOpen, onClose, kegiatan }: KegiatanFormModalProps
                 waktu_mulai: keDatetimeLocal(kegiatan?.waktu_mulai),
                 waktu_selesai: keDatetimeLocal(kegiatan?.waktu_selesai),
             });
-            const mulai = pisahTanggalJam(keDatetimeLocal(kegiatan?.waktu_mulai));
-            const selesai = pisahTanggalJam(keDatetimeLocal(kegiatan?.waktu_selesai));
-            setMulaiTanggal(mulai.tanggal);
-            setMulaiJam(mulai.jam);
-            setSelesaiTanggal(selesai.tanggal);
-            setSelesaiJam(selesai.jam);
+            const tanggalKegiatan = kegiatan?.tanggal || format(new Date(), 'yyyy-MM-dd');
+            if (kegiatan?.waktu_mulai && kegiatan?.waktu_selesai) {
+                const mulai = pisahTanggalJam(keDatetimeLocal(kegiatan.waktu_mulai));
+                const selesai = pisahTanggalJam(keDatetimeLocal(kegiatan.waktu_selesai));
+                setMulaiTanggal(mulai.tanggal);
+                setMulaiJam(mulai.jam);
+                setSelesaiTanggal(selesai.tanggal);
+                setSelesaiJam(selesai.jam);
+                setMulaiTanggalManual(true);
+                setSelesaiTanggalManual(true);
+            } else if (kegiatan) {
+                // Kegiatan lama belum punya waktu: tanggal mengikuti tanggal
+                // kegiatan, jam wajib diisi sebelum simpan.
+                setMulaiTanggal(tanggalKegiatan);
+                setMulaiJam('');
+                setSelesaiTanggal(tanggalKegiatan);
+                setSelesaiJam('');
+                setMulaiTanggalManual(false);
+                setSelesaiTanggalManual(false);
+            } else {
+                // Tambah baru: tanggal hari kegiatan, jam mulai sekarang WIB
+                // dan selesai satu jam sesudahnya, tinggal disesuaikan.
+                const jamDefault = jamDefaultMulaiSelesai();
+                setMulaiTanggal(tanggalKegiatan);
+                setMulaiJam(jamDefault.mulaiJam);
+                setSelesaiTanggal(tanggalKegiatan);
+                setSelesaiJam(jamDefault.selesaiJam);
+                setMulaiTanggalManual(false);
+                setSelesaiTanggalManual(false);
+            }
             setFiles([]);
             setDeleteIds([]);
             setFotoError(undefined);
@@ -665,18 +692,20 @@ function KegiatanFormModal({ isOpen, onClose, kegiatan }: KegiatanFormModalProps
             setWaktuError('Tanggal kegiatan harus diisi dengan format DD/MM/YYYY.');
             return;
         }
-        const adaMulai = Boolean(mulaiTanggal || mulaiJam);
-        const adaSelesai = Boolean(selesaiTanggal || selesaiJam);
-        if ((adaMulai && !(mulaiTanggal && mulaiJam)) || (adaSelesai && !(selesaiTanggal && selesaiJam))) {
-            setWaktuError('Tanggal dan jam mulai serta selesai harus diisi lengkap.');
+        if (!mulaiTanggal || !mulaiJam) {
+            setWaktuError('Tanggal dan jam mulai wajib diisi.');
             return;
         }
-        if ((adaMulai && !adaSelesai) || (!adaMulai && adaSelesai)) {
-            setWaktuError('Waktu mulai dan selesai harus diisi berpasangan, atau dikosongkan keduanya.');
+        if (!selesaiTanggal || !selesaiJam) {
+            setWaktuError('Tanggal dan jam selesai wajib diisi.');
             return;
         }
-        if (adaMulai && (!jam24Valid(mulaiJam) || !jam24Valid(selesaiJam))) {
-            setWaktuError('Jam harus format 24 jam HH.MM, contoh 07.30 atau 13.30.');
+        if (!jam24Valid(mulaiJam)) {
+            setWaktuError('Jam mulai harus format 24 jam HH.MM, contoh 07.30 atau 13.30.');
+            return;
+        }
+        if (!jam24Valid(selesaiJam)) {
+            setWaktuError('Jam selesai harus format 24 jam HH.MM, contoh 09.15 atau 15.30.');
             return;
         }
         const waktuMulai = gabungTanggalJam(mulaiTanggal, mulaiJam);
@@ -700,9 +729,8 @@ function KegiatanFormModal({ isOpen, onClose, kegiatan }: KegiatanFormModalProps
             data.append('longitude', String(formData.longitude));
         }
         data.append('uraian_kegiatan', formData.uraian_kegiatan);
-        // Selalu kirim keduanya (kosong = dikosongkan) supaya edit bisa menghapus rentang.
-        data.append('waktu_mulai', waktuMulai ? dariDatetimeLocal(waktuMulai) : '');
-        data.append('waktu_selesai', waktuSelesai ? dariDatetimeLocal(waktuSelesai) : '');
+        data.append('waktu_mulai', dariDatetimeLocal(waktuMulai));
+        data.append('waktu_selesai', dariDatetimeLocal(waktuSelesai));
 
         files.forEach((file) => {
             data.append('dokumentasi[]', file);
@@ -733,7 +761,13 @@ function KegiatanFormModal({ isOpen, onClose, kegiatan }: KegiatanFormModalProps
                     label="Tanggal"
                     required
                     value={formData.tanggal}
-                    onChange={(iso) => setFormData(prev => ({ ...prev, tanggal: iso }))}
+                    onChange={(iso) => {
+                        setFormData(prev => ({ ...prev, tanggal: iso }));
+                        if (iso) {
+                            setMulaiTanggal(prev => tanggalWaktuMengikuti(iso, prev, mulaiTanggalManual));
+                            setSelesaiTanggal(prev => tanggalWaktuMengikuti(iso, prev, selesaiTanggalManual));
+                        }
+                    }}
                 />
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -741,14 +775,16 @@ function KegiatanFormModal({ isOpen, onClose, kegiatan }: KegiatanFormModalProps
                         <div className="min-w-0">
                             <TanggalInput
                                 label="Tanggal Mulai"
+                                required
                                 value={mulaiTanggal}
-                                onChange={(iso) => { setMulaiTanggal(iso); setWaktuError(undefined); }}
+                                onChange={(iso) => { setMulaiTanggal(iso); setMulaiTanggalManual(true); setWaktuError(undefined); }}
                             />
                         </div>
                         <div className="min-w-0">
                             <Input
                                 type="text"
                                 label="Jam Mulai"
+                                required
                                 placeholder="07.30"
                                 inputMode="numeric"
                                 maxLength={5}
@@ -761,14 +797,16 @@ function KegiatanFormModal({ isOpen, onClose, kegiatan }: KegiatanFormModalProps
                         <div className="min-w-0">
                             <TanggalInput
                                 label="Tanggal Selesai"
+                                required
                                 value={selesaiTanggal}
-                                onChange={(iso) => { setSelesaiTanggal(iso); setWaktuError(undefined); }}
+                                onChange={(iso) => { setSelesaiTanggal(iso); setSelesaiTanggalManual(true); setWaktuError(undefined); }}
                             />
                         </div>
                         <div className="min-w-0">
                             <Input
                                 type="text"
                                 label="Jam Selesai"
+                                required
                                 placeholder="09.15"
                                 inputMode="numeric"
                                 maxLength={5}
@@ -779,7 +817,7 @@ function KegiatanFormModal({ isOpen, onClose, kegiatan }: KegiatanFormModalProps
                     </div>
                 </div>
                 <p className="text-xs text-muted-foreground -mt-2">
-                    Waktu mulai dan selesai opsional, diisi berpasangan dalam WIB, jam format 24 jam (00.00-23.59).
+                    Waktu mulai dan selesai wajib diisi dalam WIB. Tanggalnya mengikuti tanggal kegiatan, sesuaikan jamnya format 24 jam (00.00-23.59).
                 </p>
                 {waktuError && (
                     <p className="text-sm text-danger -mt-2" role="alert">{waktuError}</p>

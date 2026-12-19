@@ -169,3 +169,29 @@ export function tanggalInputKeIso(value: string): string {
     }
     return `${yyyy}-${mm}-${dd}`;
 }
+
+/**
+ * Jam awal form Tambah Kegiatan: jam sekarang WIB untuk mulai dan satu jam
+ * sesudahnya untuk selesai (dibatasi 23.59 pada hari yang sama), format
+ * 24 jam HH.MM. Pengguna menyesuaikannya sebelum simpan.
+ */
+export function jamDefaultMulaiSelesai(sekarang: Date = new Date()): { mulaiJam: string; selesaiJam: string } {
+    const jakarta = new Date(sekarang.getTime() + 7 * 60 * 60 * 1000);
+    const menitMulai = jakarta.getUTCHours() * 60 + jakarta.getUTCMinutes();
+    const menitSelesai = Math.min(menitMulai + 60, 23 * 60 + 59);
+    const keJam = (menit: number) =>
+        `${String(Math.floor(menit / 60)).padStart(2, '0')}.${String(menit % 60).padStart(2, '0')}`;
+    return { mulaiJam: keJam(menitMulai), selesaiJam: keJam(menitSelesai) };
+}
+
+/**
+ * Tanggal mulai/selesai mengikuti tanggal kegiatan selama pengguna belum
+ * mengubahnya manual (mis. untuk kegiatan lintas hari).
+ */
+export function tanggalWaktuMengikuti(
+    tanggalKegiatan: string,
+    tanggalWaktu: string,
+    sudahDiubahManual: boolean,
+): string {
+    return sudahDiubahManual ? tanggalWaktu : tanggalKegiatan;
+}
