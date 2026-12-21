@@ -752,7 +752,7 @@ function KegiatanFormModal({ isOpen, onClose, kegiatan }: KegiatanFormModalProps
     };
 
     return (
-        <Modal isOpen={isOpen} onClose={onClose}>
+        <Modal isOpen={isOpen} onClose={onClose} size="form">
             <ModalHeader onClose={onClose}>
                 {isEditing ? 'Edit Kegiatan' : 'Tambah Kegiatan'}
             </ModalHeader>
@@ -770,7 +770,9 @@ function KegiatanFormModal({ isOpen, onClose, kegiatan }: KegiatanFormModalProps
                     }}
                 />
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {/* Pasangan Mulai/Selesai bertumpuk sampai modal benar-benar
+                    cukup lebar; dua kolom di modal sempit memotong tanggal. */}
+                <div className="grid grid-cols-1 min-[720px]:grid-cols-2 gap-3">
                     <div className="grid grid-cols-[minmax(0,1fr)_7rem] gap-2">
                         <div className="min-w-0">
                             <TanggalInput
