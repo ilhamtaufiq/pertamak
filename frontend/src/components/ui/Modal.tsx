@@ -6,7 +6,7 @@ interface ModalProps {
     isOpen: boolean;
     onClose: () => void;
     children: ReactNode;
-    size?: 'sm' | 'md' | 'lg' | 'xl' | 'full';
+    size?: 'sm' | 'md' | 'form' | 'lg' | 'xl' | 'full';
 }
 
 export function Modal({ isOpen, onClose, children, size = 'md' }: ModalProps) {
@@ -15,6 +15,7 @@ export function Modal({ isOpen, onClose, children, size = 'md' }: ModalProps) {
     const sizeClasses = {
         sm: 'max-w-sm',
         md: 'max-w-md',
+        form: 'max-w-2xl',
         lg: 'max-w-4xl',
         xl: 'max-w-6xl',
         full: 'max-w-[95vw]'
