@@ -11,6 +11,7 @@ import {
     Shield,
     LayoutGrid,
     X,
+    Activity,
 } from 'lucide-react';
 import type { PageType } from './AppSidebar';
 
@@ -38,6 +39,7 @@ export function BottomNav({ onAddClick, onPageChange, activePage, isAdmin = fals
             ? [
                   { id: 'map' as PageType, label: 'Peta Lokasi', description: 'Pantau tim lapangan', icon: MapPin },
                   { id: 'users' as PageType, label: 'Pengguna', description: 'Kelola akun', icon: Shield },
+                  { id: 'ai-usage' as PageType, label: 'Token AI', description: 'Pemakaian model AI', icon: Activity },
               ]
             : []),
     ];

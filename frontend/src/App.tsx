@@ -22,6 +22,7 @@ import { Button, Spinner } from './components/ui';
 import { useAuth } from './contexts/AuthContext';
 import LoginPage from './pages/LoginPage';
 import UserManagementPage from './pages/UserManagementPage';
+import { AiTokenUsagePage } from './pages/AiTokenUsagePage';
 import ProfilePage from './pages/ProfilePage';
 import { OnlineUsersWidget } from './components/OnlineUsersWidget';
 import { OnlineUsersMapPage } from './pages/OnlineUsersMapPage';
@@ -152,6 +153,8 @@ function App() {
         return <ProfilePage />;
       case 'media':
         return <MediaPage />;
+      case 'ai-usage':
+        return <AiTokenUsagePage />;
       default:
         return null;
     }

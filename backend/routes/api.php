@@ -26,6 +26,7 @@ Route::middleware(['auth:sanctum', 'last_seen'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     
     Route::get('/dashboard/stats', [DashboardController::class, 'stats']);
+    Route::get('/ai-token-usage', [\App\Http\Controllers\AiTokenUsageController::class, 'index']);
     
     Route::get('kegiatans/export/docx', [KegiatanController::class, 'exportDocx']);
     Route::get('kegiatans/export/pdf', [KegiatanController::class, 'exportPdf']);

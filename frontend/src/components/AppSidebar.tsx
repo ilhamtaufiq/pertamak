@@ -10,6 +10,7 @@ import {
   LogOut,
   Plus,
   ChevronRight,
+  Activity,
 } from 'lucide-react';
 import { Button } from './ui';
 
@@ -21,7 +22,8 @@ export type PageType =
   | 'users'
   | 'map'
   | 'profile'
-  | 'media';
+  | 'media'
+  | 'ai-usage';
 
 export const navItems: {
   id: PageType;
@@ -38,6 +40,7 @@ export const navItems: {
   { id: 'piket', label: 'Jadwal Piket', description: 'Jadwal kerja', icon: Calendar, group: 'data' },
   { id: 'map', label: 'Peta Lokasi', description: 'Pantau tim', icon: MapPin, adminOnly: true, group: 'data' },
   { id: 'users', label: 'Pengguna', description: 'Kelola akun', icon: Shield, adminOnly: true, group: 'sistem' },
+  { id: 'ai-usage', label: 'Token AI', description: 'Pemakaian model', icon: Activity, adminOnly: true, group: 'sistem' },
   { id: 'profile', label: 'Profil', description: 'Akun saya', icon: User, group: 'sistem' },
 ];
 
